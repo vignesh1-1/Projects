@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Vignesh — Capstone</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="ambient-canvas" aria-hidden="true">
+      <div class="box-grid"></div>
+      <canvas id="gridTracers" class="grid-tracers-canvas"></canvas>
+      <div class="liquid-blob blob-1"></div>
+      <div class="liquid-blob blob-2"></div>
+      <div class="liquid-blob blob-3"></div>
+      <div class="liquid-blob blob-4"></div>
+    </div>
+
+    <header class="site-header">
+      <div class="header-inner">
+        <a href="#top" class="brand">
+          <img
+            src="./logo.png"
+            alt="Vignesh logo"
+            class="brand-logo"
+            onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex';"
+          />
+          <span class="brand-logo-fallback" style="display:none;" aria-hidden="true">V</span>
+          <span>Vignesh</span>
+        </a>
+
+        <div class="header-actions">
+          <nav class="header-nav" aria-label="Primary">
+            <a href="#top">HOME</a>
+            <a href="#capstone">CAPSTONE</a>
+            <a href="#background">BACKGROUND</a>
+            <a href="#contact" class="nav-cta">
+              <span>GET IN TOUCH</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <rect width="20" height="16" x="2" y="4" rx="2" />
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+              </svg>
+            </a>
+          </nav>
+
+          <button
+            id="menuToggleBtn"
+            type="button"
+            class="menu-toggle-btn"
+            aria-expanded="false"
+            aria-controls="mobileNavDrawer"
+          >
+            MENU
+          </button>
+        </div>
+      </div>
+
+      <nav id="mobileNavDrawer" class="mobile-nav" aria-label="Mobile Navigation" hidden>
+        <a href="#top">HOME</a>
+        <a href="#capstone">CAPSTONE</a>
+        <a href="#background">BACKGROUND</a>
+        <a href="#contact" class="nav-cta">
+          <span>GET IN TOUCH</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect width="20" height="16" x="2" y="4" rx="2" />
+            <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+          </svg>
+        </a>
+      </nav>
+    </header>
+
+    <main id="top" class="page-container">
+      <section class="hero">
+        <div class="hero-grid">
+          <div class="hero-content reveal-fade">
+            <h1 class="hero-title">Vignesh</h1>
+            <p class="hero-bio">
+              I am <strong>Vignesh</strong>, an AI engineer and a Full-Stack Developer focused on
+              <strong>AI-AGENTS</strong> and <strong>LLM</strong> powered features, building
+              <strong>API's</strong> and backend systems make systems intelligent and ships software
+              products.
+            </p>
+            <div class="hero-actions">
+              <a href="#capstone" class="btn btn-primary">
+                <span>Explore Capstone</span>
+                <span aria-hidden="true">&rarr;</span>
+              </a>
+              <a href="#contact" class="btn btn-glass">Let's Collaborate</a>
+            </div>
+          </div>
+
+          <div class="hero-logo-holder reveal-fade" aria-label="Vignesh emblem">
+            <img
+              src="./logo.png"
+              alt="Vignesh"
+              class="hero-logo-img"
+              onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"
+            />
+            <div class="hero-logo-fallback" style="display:none;">logo.png</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="capstone" class="projects-section">
+        <div class="section-bar reveal-left">
+          <div class="section-heading-group">
+            <h2 class="section-title">Capstone</h2>
+            <span id="resultCount" class="result-count">0 projects</span>
+          </div>
+
+          <div class="controls-bar">
+            <div id="filterPills" class="filter-pills" role="tablist" aria-label="Filter projects"></div>
+
+            <div class="search-field">
+              <label for="searchInput" class="sr-only">Search projects</label>
+              <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="11" cy="11" r="8" />
+                <path d="m21 21-4.3-4.3" />
+              </svg>
+              <input id="searchInput" class="search-input" type="search" placeholder="Search capstone or stack..." autocomplete="off" />
+              <button id="clearSearchBtn" type="button" class="search-clear" aria-label="Clear search" hidden>&times;</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="projectsGrid" class="projects-grid"></div>
+      </section>
+
+      <section id="background" class="about-section">
+        <div class="about-grid">
+          <div class="reveal-left">
+            <h2 class="section-title">Background</h2>
+            <p class="about-copy">
+              Focused on pitch-black surfaces, frosted glass depth, fast static delivery, and clean
+              client-side architecture hosted on GitHub Pages.
+            </p>
+          </div>
+          <dl class="about-details reveal-right">
+            <div class="detail-row">
+              <dt>Name</dt>
+              <dd>Vignesh</dd>
+            </div>
+            <div class="detail-row">
+              <dt>Data Source</dt>
+              <dd>project.json</dd>
+            </div>
+            <div class="detail-row">
+              <dt>Hosting</dt>
+              <dd>GitHub Pages</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+    </main>
+
+    <footer id="contact" class="site-footer">
+      <div class="page-container footer-inner">
+        <div class="contact-card">
+          <div class="contact-layout">
+            <div class="footer-primary reveal-left">
+              <h2 class="footer-heading">Let’s Build Something Great</h2>
+              <p class="footer-copy">
+                Open to AI implementation, Full-Stack architecture, and scalable software systems,
+                where strong technical thinking can create real-world impact.
+              </p>
+              <p class="footer-subcopy">
+                If you’re creating something interesting, <strong>let’s connect.</strong>
+              </p>
+            </div>
+
+            <div class="contact-stack reveal-right">
+              <a href="mailto:vigneshblrind@gmail.com" class="contact-row">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+                  <rect width="20" height="16" x="2" y="4" rx="2" />
+                  <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                </svg>
+                <span>vigneshblrind@gmail.com</span>
+              </a>
+
+              <a href="tel:+919380356694" class="contact-row">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+                </svg>
+                <span>+91 9380356694</span>
+              </a>
+
+              <a href="https://linkedin.com/in/vigneshp05" target="_blank" rel="noopener noreferrer" class="contact-row">
+                <span class="contact-badge" aria-hidden="true">in</span>
+                <span>linkedin.com/in/vigneshp05</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <span class="footer-meta">&copy; <span id="currentYear"></span> Vignesh</span>
+          <div class="footer-links">
+            <a href="https://github.com" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <span class="sep">&middot;</span>
+            <a href="#top">Top</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <div id="projectModal" class="modal-backdrop" hidden>
+      <div id="modalSurface" class="modal-surface" role="dialog" aria-modal="true" aria-labelledby="modalTitle" tabindex="-1">
+        <div class="modal-header">
+          <div class="modal-kicker">
+            <span id="modalDot" class="accent-dot" aria-hidden="true"></span>
+            <span id="modalCategory"></span>
+            <span class="sep">&middot;</span>
+            <span id="modalYear" class="tabular"></span>
+          </div>
+          <button id="modalCloseBtn" type="button" class="modal-close" aria-label="Close details">&times;</button>
+        </div>
+
+        <div id="modalPreview" class="modal-preview"></div>
+
+        <div class="modal-title-row">
+          <img id="modalLogo" class="modal-logo" alt="" hidden />
+          <h3 id="modalTitle" class="modal-title"></h3>
+        </div>
+        <p id="modalDescription" class="modal-description"></p>
+
+        <div class="modal-section">
+          <h4 class="modal-subtitle">Highlights</h4>
+          <ul id="modalHighlights" class="modal-highlights"></ul>
+        </div>
+
+        <div class="modal-section">
+          <h4 class="modal-subtitle">Technologies</h4>
+          <p id="modalTags" class="modal-tags"></p>
+        </div>
+
+        <div class="modal-actions">
+          <a id="modalLiveLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Live</a>
+          <a id="modalRepoLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-glass">Source</a>
+        </div>
+      </div>
+    </div>
+
+    <script src="./script.js"></script>
+  </body>
+</html>

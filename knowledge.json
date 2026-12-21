@@ -1,0 +1,44 @@
+{
+  "note": "Personal cheat sheet for Vignesh's project.json. Copy values from here when adding a new project.",
+  "artworkCycleOrder": {
+    "description": "Auto-cycles 1→6 based on project order in project.json (7th project restarts at 1).",
+    "1": { "name": "grid", "look": "Sidebar + document layout lines" },
+    "2": { "name": "layers", "look": "Stacked glass cards with buttons" },
+    "3": { "name": "rings", "look": "Circular timer / progress rings" },
+    "4": { "name": "bars", "look": "Vertical stepped contrast bars" },
+    "5": { "name": "wave", "look": "Dual curved line graph" },
+    "6": { "name": "frame", "look": "Bento / gallery grid frames" }
+  },
+  "accentColors": {
+    "cyan": "#67e8f9",
+    "violet": "#a78bfa",
+    "emerald": "#6ee7b7",
+    "blue": "#93c5fd",
+    "slate": "#cbd5e1",
+    "lavender": "#c4b5fd"
+  },
+  "categories": [
+    "Web Apps",
+    "Mobile Apps",
+    "Interfaces",
+    "Tools"
+  ],
+  "projectTemplate": {
+    "id": "unique-id-here",
+    "title": "Project Name",
+    "description": "Short 1–2 line summary shown on the card.",
+    "fullDescription": "Longer description shown inside the Details modal.",
+    "category": "Web Apps",
+    "year": "2026",
+    "image": "",
+    "logo": "",
+    "tags": ["HTML", "CSS", "JavaScript"],
+    "highlights": [
+      "Key feature 1",
+      "Key feature 2"
+    ],
+    "liveUrl": "https://example.com",
+    "repoUrl": "https://github.com/username/repo",
+    "accentColor": "#67e8f9"
+  }
+}
