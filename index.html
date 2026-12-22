@@ -39,6 +39,7 @@
           <nav class="header-nav" aria-label="Primary">
             <a href="#top">HOME</a>
             <a href="#capstone">CAPSTONE</a>
+            <a href="#capabilities">STACK</a>
             <a href="#background">BACKGROUND</a>
             <a href="#contact" class="nav-cta">
               <span>GET IN TOUCH</span>
@@ -61,29 +62,103 @@
         </div>
       </div>
 
-      <nav id="mobileNavDrawer" class="mobile-nav" aria-label="Mobile Navigation" hidden>
-        <a href="#top">HOME</a>
-        <a href="#capstone">CAPSTONE</a>
-        <a href="#background">BACKGROUND</a>
-        <a href="#contact" class="nav-cta">
-          <span>GET IN TOUCH</span>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <rect width="20" height="16" x="2" y="4" rx="2" />
-            <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
-          </svg>
-        </a>
-      </nav>
+      <div class="mobile-nav-shell">
+        <nav id="mobileNavDrawer" class="mobile-nav" aria-label="Mobile Navigation" hidden>
+          <a href="#top">HOME</a>
+          <a href="#capstone">CAPSTONE</a>
+          <a href="#capabilities">STACK</a>
+          <a href="#background">BACKGROUND</a>
+          <a href="#contact" class="nav-cta">
+            <span>GET IN TOUCH</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <rect width="20" height="16" x="2" y="4" rx="2" />
+              <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+            </svg>
+          </a>
+        </nav>
+      </div>
     </header>
+
+    <aside
+      id="portfolioPopup"
+      class="portfolio-popup"
+      role="dialog"
+      aria-label="Main portfolio website spotlight"
+      hidden
+    >
+      <div class="portfolio-popup-top">
+        <div class="portfolio-popup-brand">
+          <img
+            src="./logo.png"
+            alt=""
+            class="portfolio-popup-logo"
+            onerror="this.style.display='none';"
+          />
+          <span class="portfolio-popup-badge">
+            <span class="portfolio-popup-dot" aria-hidden="true"></span>
+            <span>-X- PORTFOLIO</span>
+          </span>
+        </div>
+        <button
+          id="portfolioPopupClose"
+          type="button"
+          class="portfolio-popup-close"
+          aria-label="Dismiss notification"
+        >
+          &times;
+        </button>
+      </div>
+
+      <p class="portfolio-popup-title">Visit my portfolio website</p>
+      <p class="portfolio-popup-desc">
+        Explore full UI experiments, shipped builds, and interactive case studies.
+      </p>
+
+      <div class="portfolio-popup-meta">
+        <span class="popup-tag">AI Agents</span>
+        <span class="popup-tag">Full-Stack</span>
+        <span class="popup-host">vignesh1-1.github.io</span>
+      </div>
+
+      <div class="portfolio-popup-actions">
+        <a
+          href="https://vignesh1-1.github.io/-x-Portfolio/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-primary portfolio-popup-cta"
+        >
+          <span>Visit Website</span>
+          <span aria-hidden="true">&rarr;</span>
+        </a>
+        <button
+          id="portfolioPopupCopy"
+          type="button"
+          class="btn btn-glass portfolio-popup-copy"
+          data-copy="https://vignesh1-1.github.io/-x-Portfolio/"
+        >
+          Copy Link
+        </button>
+      </div>
+
+      <div class="portfolio-popup-progress" aria-hidden="true">
+        <span id="portfolioPopupBar" class="portfolio-popup-bar"></span>
+      </div>
+    </aside>
 
     <main id="top" class="page-container">
       <section class="hero">
         <div class="hero-grid">
           <div class="hero-content reveal-fade">
+            <div class="status-pill" aria-label="Availability status">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span>Open to AI &amp; Full-Stack roles &middot; Bengaluru / Remote</span>
+            </div>
+
             <h1 class="hero-title">Vignesh</h1>
             <p class="hero-bio">
               I am <strong>Vignesh</strong>, an AI engineer and a Full-Stack Developer focused on
               <strong>AI-AGENTS</strong> and <strong>LLM</strong> powered features, building
-              <strong>API's</strong> and backend systems make systems intelligent and ships software
+              <strong>API's</strong> and backend systems that make systems intelligent and ship software
               products.
             </p>
             <div class="hero-actions">
@@ -108,6 +183,21 @@
       </section>
 
       <section id="capstone" class="projects-section">
+        <div class="arch-strip reveal-fade" aria-label="Typical system architecture">
+          <div class="arch-label">Typical System Flow</div>
+          <div class="arch-flow">
+            <span class="arch-node">Client UI</span>
+            <span class="arch-arrow" aria-hidden="true">&rarr;</span>
+            <span class="arch-node">API Gateway</span>
+            <span class="arch-arrow" aria-hidden="true">&rarr;</span>
+            <span class="arch-node arch-node--accent">Agent Loop</span>
+            <span class="arch-arrow" aria-hidden="true">&rarr;</span>
+            <span class="arch-node">Tools / Vector DB</span>
+            <span class="arch-arrow" aria-hidden="true">&rarr;</span>
+            <span class="arch-node">Eval &amp; Telemetry</span>
+          </div>
+        </div>
+
         <div class="section-bar reveal-left">
           <div class="section-heading-group">
             <h2 class="section-title">Capstone</h2>
@@ -117,44 +207,155 @@
           <div class="controls-bar">
             <div id="filterPills" class="filter-pills" role="tablist" aria-label="Filter projects"></div>
 
-            <div class="search-field">
-              <label for="searchInput" class="sr-only">Search projects</label>
-              <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                <circle cx="11" cy="11" r="8" />
-                <path d="m21 21-4.3-4.3" />
-              </svg>
-              <input id="searchInput" class="search-input" type="search" placeholder="Search capstone or stack..." autocomplete="off" />
-              <button id="clearSearchBtn" type="button" class="search-clear" aria-label="Clear search" hidden>&times;</button>
+            <div class="search-row">
+              <div class="search-field">
+                <label for="searchInput" class="sr-only">Search projects</label>
+                <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8" />
+                  <path d="m21 21-4.3-4.3" />
+                </svg>
+                <input id="searchInput" class="search-input" type="search" placeholder="Search capstone or stack..." autocomplete="off" />
+                <button id="clearSearchBtn" type="button" class="search-clear" aria-label="Clear search" hidden>&times;</button>
+              </div>
+
+              <div id="filterDropdown" class="filter-dropdown">
+                <button
+                  id="filterDropdownBtn"
+                  type="button"
+                  class="filter-dropdown-btn"
+                  aria-expanded="false"
+                  aria-controls="filterDropdownMenu"
+                  aria-label="Filter projects by category"
+                >
+                  <span id="filterDropdownLabel">All</span>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="m6 9 6 6 6-6" />
+                  </svg>
+                </button>
+
+                <div
+                  id="filterDropdownMenu"
+                  class="filter-dropdown-menu"
+                  role="menu"
+                  aria-label="Project categories"
+                  hidden
+                ></div>
+              </div>
             </div>
           </div>
+
+          <div id="tagFilterBar" class="tag-filter-bar" aria-label="Filter by technology tag"></div>
         </div>
 
         <div id="projectsGrid" class="projects-grid"></div>
+
+        <div id="emptyState" class="empty-state" hidden>
+          <p class="empty-state-title">No matching projects</p>
+          <p class="empty-state-copy">Try clearing your search or switching category and technology filters.</p>
+          <button id="resetFiltersBtn" type="button" class="btn btn-glass">Reset filters</button>
+        </div>
+      </section>
+
+      <section id="capabilities" class="capabilities-section">
+        <div class="section-heading-group reveal-left">
+          <h2 class="section-title">Capabilities &amp; Stack</h2>
+          <span class="result-count">Core engineering focus</span>
+        </div>
+
+        <div class="capabilities-grid">
+          <article class="cap-card reveal-fade">
+            <h3 class="cap-title">AI &amp; Agents</h3>
+            <ul class="cap-list">
+              <li>LLM Orchestration &amp; Tool Calling</li>
+              <li>RAG Pipelines &amp; Vector Search</li>
+              <li>Structured Outputs &amp; Guardrails</li>
+              <li>Prompt &amp; Latency Evaluation</li>
+            </ul>
+          </article>
+
+          <article class="cap-card reveal-fade">
+            <h3 class="cap-title">Backend &amp; APIs</h3>
+            <ul class="cap-list">
+              <li>REST / Streaming SSE APIs</li>
+              <li>Python (FastAPI) &amp; Node.js</li>
+              <li>Async Queues &amp; Caching</li>
+              <li>Auth, Rate Limits &amp; Webhooks</li>
+            </ul>
+          </article>
+
+          <article class="cap-card reveal-fade">
+            <h3 class="cap-title">Frontend &amp; UI</h3>
+            <ul class="cap-list">
+              <li>HTML5, CSS3 &amp; Modern JS</li>
+              <li>React / Next.js Interfaces</li>
+              <li>Responsive Design Systems</li>
+              <li>Accessible Modal &amp; Filter Flows</li>
+            </ul>
+          </article>
+
+          <article class="cap-card reveal-fade">
+            <h3 class="cap-title">Infra &amp; Data</h3>
+            <ul class="cap-list">
+              <li>PostgreSQL &amp; Redis</li>
+              <li>Docker &amp; CI/CD Pipelines</li>
+              <li>GitHub Pages &amp; Edge Hosting</li>
+              <li>Logging &amp; Error Observability</li>
+            </ul>
+          </article>
+        </div>
       </section>
 
       <section id="background" class="about-section">
-        <div class="about-grid">
-          <div class="reveal-left">
-            <h2 class="section-title">Background</h2>
-            <p class="about-copy">
-              Focused on pitch-black surfaces, frosted glass depth, fast static delivery, and clean
-              client-side architecture hosted on GitHub Pages.
-            </p>
+        <div class="about-card reveal-fade">
+          <div class="about-grid">
+            <div class="reveal-left">
+              <h2 class="section-title">Background</h2>
+              <p class="about-copy">
+                Focused on pitch-black surfaces, frosted glass depth, fast static delivery, and clean
+                client-side architecture hosted on GitHub Pages.
+              </p>
+
+              <div class="timeline" aria-label="Experience and education timeline">
+                <div class="timeline-item">
+                  <span class="timeline-year tabular">2025 – Present</span>
+                  <div class="timeline-body">
+                    <strong>AI Engineer &amp; Full-Stack Builder</strong>
+                    <p>Shipping LLM-powered agents, API backends, and interactive web applications.</p>
+                  </div>
+                </div>
+                <div class="timeline-item">
+                  <span class="timeline-year tabular">2023 – 2025</span>
+                  <div class="timeline-body">
+                    <strong>Full-Stack &amp; API Systems</strong>
+                    <p>Designed modular services, data pipelines, and responsive static frontends.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <dl class="about-details reveal-right">
+              <div class="detail-row">
+                <dt>Name</dt>
+                <dd>Vignesh</dd>
+              </div>
+              <div class="detail-row">
+                <dt>Location</dt>
+                <dd>Bengaluru, India</dd>
+              </div>
+              <div class="detail-row">
+                <dt>Focus</dt>
+                <dd>AI Agents &middot; LLMs &middot; APIs</dd>
+              </div>
+              <div class="detail-row">
+                <dt>Data Source</dt>
+                <dd><code>project.json</code></dd>
+              </div>
+              <div class="detail-row">
+                <dt>Hosting</dt>
+                <dd>GitHub Pages</dd>
+              </div>
+            </dl>
           </div>
-          <dl class="about-details reveal-right">
-            <div class="detail-row">
-              <dt>Name</dt>
-              <dd>Vignesh</dd>
-            </div>
-            <div class="detail-row">
-              <dt>Data Source</dt>
-              <dd>project.json</dd>
-            </div>
-            <div class="detail-row">
-              <dt>Hosting</dt>
-              <dd>GitHub Pages</dd>
-            </div>
-          </dl>
         </div>
       </section>
     </main>
@@ -175,13 +376,24 @@
             </div>
 
             <div class="contact-stack reveal-right">
-              <a href="mailto:vigneshblrind@gmail.com" class="contact-row">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
-                  <rect width="20" height="16" x="2" y="4" rx="2" />
-                  <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
-                </svg>
-                <span>vigneshblrind@gmail.com</span>
-              </a>
+              <div class="contact-row contact-row--copyable">
+                <a href="mailto:vigneshblrind@gmail.com" class="contact-link">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+                    <rect width="20" height="16" x="2" y="4" rx="2" />
+                    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                  </svg>
+                  <span>vigneshblrind@gmail.com</span>
+                </a>
+                <button
+                  id="copyEmailBtn"
+                  type="button"
+                  class="copy-inline-btn"
+                  data-copy="vigneshblrind@gmail.com"
+                  aria-label="Copy email address"
+                >
+                  Copy
+                </button>
+              </div>
 
               <a href="tel:+919380356694" class="contact-row">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
@@ -218,7 +430,12 @@
             <span class="sep">&middot;</span>
             <span id="modalYear" class="tabular"></span>
           </div>
-          <button id="modalCloseBtn" type="button" class="modal-close" aria-label="Close details">&times;</button>
+          <div class="modal-header-actions">
+            <button id="modalCopyLinkBtn" type="button" class="modal-chip-btn" aria-label="Copy link to project">Copy link</button>
+            <button id="modalPrevBtn" type="button" class="modal-nav-btn" aria-label="Previous project">&larr;</button>
+            <button id="modalNextBtn" type="button" class="modal-nav-btn" aria-label="Next project">&rarr;</button>
+            <button id="modalCloseBtn" type="button" class="modal-close" aria-label="Close details">&times;</button>
+          </div>
         </div>
 
         <div id="modalPreview" class="modal-preview"></div>
@@ -228,6 +445,24 @@
           <h3 id="modalTitle" class="modal-title"></h3>
         </div>
         <p id="modalDescription" class="modal-description"></p>
+
+        <div id="modalCaseStudy" class="modal-section modal-case-study" hidden>
+          <h4 class="modal-subtitle">Case Study</h4>
+          <div class="case-study-grid">
+            <div class="case-item">
+              <span class="case-label">Problem</span>
+              <p id="modalProblem" class="case-text"></p>
+            </div>
+            <div class="case-item">
+              <span class="case-label">Architecture</span>
+              <p id="modalArchitecture" class="case-text"></p>
+            </div>
+            <div class="case-item">
+              <span class="case-label">Outcome</span>
+              <p id="modalOutcome" class="case-text"></p>
+            </div>
+          </div>
+        </div>
 
         <div class="modal-section">
           <h4 class="modal-subtitle">Highlights</h4>
@@ -245,6 +480,8 @@
         </div>
       </div>
     </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
     <script src="./script.js"></script>
   </body>
