@@ -60,11 +60,14 @@ html {
   scroll-behavior: smooth;
   scroll-padding-top: calc(var(--header-height) + 18px);
   -webkit-font-smoothing: antialiased;
+  max-width: 100%;
+  overflow-x: clip;
 }
 
 body {
   margin: 0;
   min-height: 100dvh;
+  max-width: 100%;
   background-color: var(--bg);
   color: var(--text-primary);
   overflow-x: clip;
@@ -157,7 +160,7 @@ code {
   position: relative;
   z-index: 1;
   width: var(--site-width);
-  max-width: var(--site-max-width);
+  max-width: min(var(--site-max-width), 100%);
   margin: 0 auto;
 }
 
@@ -165,6 +168,7 @@ code {
   position: sticky;
   top: 0;
   z-index: 40;
+  max-width: 100%;
   min-height: var(--header-height);
   background: rgba(0, 0, 0, 0.72);
   backdrop-filter: blur(22px) saturate(150%);
@@ -176,7 +180,7 @@ code {
 
 .header-inner {
   width: var(--site-width);
-  max-width: var(--site-max-width);
+  max-width: min(var(--site-max-width), 100%);
   height: var(--header-height);
   margin: 0 auto;
   display: flex;
@@ -317,7 +321,7 @@ code {
 .mobile-nav-shell {
   position: relative;
   width: var(--site-width);
-  max-width: var(--site-max-width);
+  max-width: min(var(--site-max-width), 100%);
   margin: 0 auto;
 }
 
@@ -1168,18 +1172,30 @@ code {
 }
 
 @media (max-width: 720px) {
-  :root { --site-width: 92vw; --header-height: 62px; }
-  .hero { padding: 48px 0 40px; }
+  :root { --site-width: 100%; --header-height: 62px; }
+  .header-inner,
+  .page-container,
+  .mobile-nav-shell {
+    width: 100%;
+    padding-inline: 16px;
+  }
+  .reveal-left,
+  .reveal-right { transform: translate3d(0, 14px, 0); }
+  .arch-strip { padding: 12px 14px; }
+  .arch-flow { gap: 6px; }
+  .arch-node { font-size: 0.7rem; padding: 4px 9px; }
+  .arch-arrow { display: none; }
+  .hero { padding: 36px 0 32px; }
   .hero-logo-holder { width: 168px; }
   .hero-actions .btn { flex: 1 1 auto; }
   .projects-grid, .capabilities-grid { grid-template-columns: 1fr; gap: 16px; }
   .timeline-item { grid-template-columns: 1fr; gap: 4px; }
   .detail-row { grid-template-columns: 1fr; gap: 4px; }
-  .about-card, .contact-card { padding: 22px; }
-  .contact-row { padding: 0 16px; font-size: 0.86rem; }
+  .about-card, .contact-card { padding: 20px; }
+  .contact-row { padding: 0 14px; font-size: 0.86rem; }
   .modal-surface { padding: 20px; border-radius: 20px; }
   .modal-chip-btn { display: none; }
-  .portfolio-popup { bottom: 12px; right: 12px; }
+  .portfolio-popup { bottom: 12px; right: 12px; left: 12px; width: auto; }
 }
 
 @media (prefers-reduced-motion: reduce) {
