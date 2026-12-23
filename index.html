@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Vignesh — Capstone</title>
-    <link rel="icon" type="image/png" href="logo.png">
+    <link rel="icon" type="image/png" href="logo.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -151,7 +151,6 @@
         <div class="hero-grid">
           <div class="hero-content reveal-fade">
             <div class="status-pill" aria-label="Availability status">
-              <span class="status-dot" aria-hidden="true"></span>
               <span>Open to AI &amp; Full-Stack roles &middot; Bengaluru / Remote</span>
             </div>
 
@@ -171,38 +170,44 @@
             </div>
           </div>
 
-          <div class="hero-logo-holder reveal-fade" aria-label="Vignesh emblem">
-            <img
-              src="./logo.png"
-              alt="Vignesh"
-              class="hero-logo-img"
-              onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"
-            />
-            <div class="hero-logo-fallback" style="display:none;">logo.png</div>
+          <div class="hero-dag-box reveal-fade">
+            <canvas
+              id="ffNetworkCanvas"
+              aria-label="Interactive acyclic network topology visualization"
+            ></canvas>
           </div>
         </div>
       </section>
 
-      <section id="capstone" class="projects-section">
-        <div class="arch-strip reveal-fade" aria-label="Typical system architecture">
-          <div class="arch-label">Typical System Flow</div>
-          <div class="arch-flow">
-            <span class="arch-node">Client UI</span>
-            <span class="arch-arrow" aria-hidden="true">&rarr;</span>
-            <span class="arch-node">API Gateway</span>
-            <span class="arch-arrow" aria-hidden="true">&rarr;</span>
-            <span class="arch-node arch-node--accent">Agent Loop</span>
-            <span class="arch-arrow" aria-hidden="true">&rarr;</span>
-            <span class="arch-node">Tools / Vector DB</span>
-            <span class="arch-arrow" aria-hidden="true">&rarr;</span>
-            <span class="arch-node">Eval &amp; Telemetry</span>
-          </div>
+      <section id="toolbox" class="toolbox-strip-section reveal-fade" aria-label="Toolbox technologies">
+        <div class="toolbox-header">
+          <span class="toolbox-badge">TOOLBOX</span>
         </div>
+        <div class="scroller">
+          <ul class="scroller__inner">
+            <li class="tool-tag"><span class="tool-dot" aria-hidden="true"></span> React</li>
+            <li class="tool-tag"><span class="tool-dot" aria-hidden="true"></span> Bootstrap</li>
+            <li class="tool-tag"><span class="tool-dot" aria-hidden="true"></span> Python</li>
+            <li class="tool-tag"><span class="tool-dot" aria-hidden="true"></span> JAVA</li>
+            <li class="tool-tag"><span class="tool-dot" aria-hidden="true"></span> FastAPI</li>
+            <li class="tool-tag"><span class="tool-dot" aria-hidden="true"></span> Flask</li>
+            <li class="tool-tag"><span class="tool-dot" aria-hidden="true"></span> OpenAI</li>
+            <li class="tool-tag"><span class="tool-dot" aria-hidden="true"></span> Gemini</li>
+            <li class="tool-tag"><span class="tool-dot" aria-hidden="true"></span> Firebase</li>
+            <li class="tool-tag"><span class="tool-dot" aria-hidden="true"></span> XAMPP</li>
+            <li class="tool-tag"><span class="tool-dot" aria-hidden="true"></span> DaVinci Resolve</li>
+          </ul>
+        </div>
+      </section>
 
+      <section id="capstone" class="projects-section">
         <div class="section-bar reveal-left">
           <div class="section-heading-group">
             <h2 class="section-title">Capstone</h2>
             <span id="resultCount" class="result-count">0 projects</span>
+            <button id="savedFilterBtn" type="button" class="saved-filter-btn" aria-pressed="false">
+              Saved (<span id="savedCount">0</span>)
+            </button>
           </div>
 
           <div class="controls-bar">
@@ -215,8 +220,23 @@
                   <circle cx="11" cy="11" r="8" />
                   <path d="m21 21-4.3-4.3" />
                 </svg>
-                <input id="searchInput" class="search-input" type="search" placeholder="Search capstone or stack..." autocomplete="off" />
+                <input
+                  id="searchInput"
+                  class="search-input"
+                  type="search"
+                  placeholder="Search projects..."
+                  autocomplete="off"
+                />
                 <button id="clearSearchBtn" type="button" class="search-clear" aria-label="Clear search" hidden>&times;</button>
+              </div>
+
+              <div class="sort-control">
+                <label for="sortSelect" class="sr-only">Sort projects</label>
+                <select id="sortSelect" class="sort-select" aria-label="Sort projects">
+                  <option value="newest" selected>Newest</option>
+                  <option value="oldest">Oldest</option>
+                  <option value="title">A–Z</option>
+                </select>
               </div>
 
               <div id="filterDropdown" class="filter-dropdown">
@@ -226,33 +246,44 @@
                   class="filter-dropdown-btn"
                   aria-expanded="false"
                   aria-controls="filterDropdownMenu"
-                  aria-label="Filter projects by category"
+                  aria-label="Filter and sort projects"
                 >
-                  <span id="filterDropdownLabel">All</span>
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                    <path d="m6 9 6 6 6-6" />
+                    <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
                   </svg>
+                  <span id="filterDropdownLabel">Filter</span>
                 </button>
 
                 <div
                   id="filterDropdownMenu"
                   class="filter-dropdown-menu"
                   role="menu"
-                  aria-label="Project categories"
+                  aria-label="Filter and sort options"
                   hidden
                 ></div>
               </div>
+
+              <button id="tagsToggleBtn" type="button" class="tags-toggle-btn" aria-expanded="false" aria-controls="tagFilterBar">
+                Tags
+              </button>
             </div>
           </div>
 
-          <div id="tagFilterBar" class="tag-filter-bar" aria-label="Filter by technology tag"></div>
+          <div id="tagFilterBar" class="tag-filter-bar" aria-label="Filter by technology tag" hidden></div>
+        </div>
+
+        <div id="pinnedSection" class="pinned-section" hidden>
+          <div class="sub-section-header">
+            <h3 class="sub-section-title">Featured / Pinned</h3>
+          </div>
+          <div id="pinnedGrid" class="projects-grid projects-grid--pinned"></div>
         </div>
 
         <div id="projectsGrid" class="projects-grid"></div>
 
         <div id="emptyState" class="empty-state" hidden>
           <p class="empty-state-title">No matching projects</p>
-          <p class="empty-state-copy">Try clearing your search or switching category and technology filters.</p>
+          <p class="empty-state-copy">Try clearing your search or switching category, saved, or technology filters.</p>
           <button id="resetFiltersBtn" type="button" class="btn btn-glass">Reset filters</button>
         </div>
       </section>
@@ -318,17 +349,17 @@
 
               <div class="timeline" aria-label="Experience and education timeline">
                 <div class="timeline-item">
-                  <span class="timeline-year tabular">2025 – Present</span>
+                  <span class="timeline-year tabular">May – July (2026)</span>
                   <div class="timeline-body">
-                    <strong>AI Engineer &amp; Full-Stack Builder</strong>
-                    <p>Shipping LLM-powered agents, API backends, and interactive web applications.</p>
+                    <strong>Software Engineer &amp; Full-Stack Developer</strong>
+                    <p>Shipping SDLC software, API backends, and interactive web applications.</p>
                   </div>
                 </div>
                 <div class="timeline-item">
-                  <span class="timeline-year tabular">2023 – 2025</span>
+                  <span class="timeline-year tabular">2024 – 2027</span>
                   <div class="timeline-body">
-                    <strong>Full-Stack &amp; API Systems</strong>
-                    <p>Designed modular services, data pipelines, and responsive static frontends.</p>
+                    <strong>BCA Student</strong>
+                    <p>CMR University - Bengaluru</p>
                   </div>
                 </div>
               </div>
@@ -336,8 +367,8 @@
 
             <dl class="about-details reveal-right">
               <div class="detail-row">
-                <dt>Name</dt>
-                <dd>Vignesh</dd>
+                <dt>Fullname</dt>
+                <dd>Vignesh P</dd>
               </div>
               <div class="detail-row">
                 <dt>Location</dt>
@@ -345,7 +376,7 @@
               </div>
               <div class="detail-row">
                 <dt>Focus</dt>
-                <dd>AI Agents &middot; LLMs &middot; APIs</dd>
+                <dd>AI Agents &middot; LLMs &middot; Full-Stack Systems</dd>
               </div>
               <div class="detail-row">
                 <dt>Data Source</dt>
@@ -353,7 +384,7 @@
               </div>
               <div class="detail-row">
                 <dt>Hosting</dt>
-                <dd>GitHub Pages</dd>
+                <dd>GitHub Pages, Render, Netlify</dd>
               </div>
             </dl>
           </div>
@@ -414,7 +445,7 @@
         <div class="footer-bottom">
           <span class="footer-meta">&copy; <span id="currentYear"></span> Vignesh</span>
           <div class="footer-links">
-            <a href="https://github.com" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a href="https://github.com/vignesh1-1" target="_blank" rel="noopener noreferrer">GitHub</a>
             <span class="sep">&middot;</span>
             <a href="#top">Top</a>
           </div>
@@ -428,10 +459,12 @@
           <div class="modal-kicker">
             <span id="modalDot" class="accent-dot" aria-hidden="true"></span>
             <span id="modalCategory"></span>
+            <span id="modalStatus" class="status-badge"></span>
             <span class="sep">&middot;</span>
             <span id="modalYear" class="tabular"></span>
           </div>
           <div class="modal-header-actions">
+            <button id="modalBookmarkBtn" type="button" class="modal-chip-btn" aria-pressed="false">Save</button>
             <button id="modalCopyLinkBtn" type="button" class="modal-chip-btn" aria-label="Copy link to project">Copy link</button>
             <button id="modalPrevBtn" type="button" class="modal-nav-btn" aria-label="Previous project">&larr;</button>
             <button id="modalNextBtn" type="button" class="modal-nav-btn" aria-label="Next project">&rarr;</button>
@@ -439,7 +472,14 @@
           </div>
         </div>
 
-        <div id="modalPreview" class="modal-preview"></div>
+        <div class="modal-gallery">
+          <div id="modalPreview" class="modal-preview"></div>
+          <div id="modalGalleryControls" class="modal-gallery-controls" hidden>
+            <button id="galleryPrevBtn" type="button" class="gallery-arrow" aria-label="Previous screenshot">&lsaquo;</button>
+            <div id="modalThumbs" class="modal-thumbs" role="tablist" aria-label="Project screenshots"></div>
+            <button id="galleryNextBtn" type="button" class="gallery-arrow" aria-label="Next screenshot">&rsaquo;</button>
+          </div>
+        </div>
 
         <div class="modal-title-row">
           <img id="modalLogo" class="modal-logo" alt="" hidden />
