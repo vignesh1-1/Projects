@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Vignesh — Admin Inbox</title>
+    <link rel="icon" type="image/png" href="./logo.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #000000;
+        --text-primary: #ffffff;
+        --text-secondary: #a1a1aa;
+        --text-muted: #8e8e93;
+        --glass-border: rgba(255, 255, 255, 0.14);
+        --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+        --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
+
+      *, *::before, *::after { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        background:
+          radial-gradient(circle at 20% 10%, rgba(103, 232, 249, 0.06), transparent 45%),
+          radial-gradient(circle at 85% 20%, rgba(167, 139, 250, 0.07), transparent 45%),
+          var(--bg);
+        color: var(--text-primary);
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        height: 68px;
+        background: rgba(0, 0, 0, 0.78);
+        backdrop-filter: blur(20px);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        display: flex;
+        align-items: center;
+      }
+
+      .topbar-inner {
+        width: min(1120px, 92vw);
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--text-primary);
+        text-decoration: none;
+        font-weight: 600;
+      }
+
+      .brand img { width: 28px; height: 28px; object-fit: contain; }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 40px;
+        padding: 0 16px;
+        border-radius: 999px;
+        border: 1px solid var(--glass-border);
+        background: rgba(255, 255, 255, 0.06);
+        color: var(--text-primary);
+        font: 600 0.84rem var(--font-sans);
+        text-decoration: none;
+        cursor: pointer;
+      }
+
+      .btn-primary {
+        background: #ffffff;
+        color: #000000;
+        border-color: #ffffff;
+      }
+
+      .wrap {
+        width: min(1120px, 92vw);
+        margin: 40px auto 72px;
+      }
+
+      .card {
+        padding: 28px;
+        border-radius: 22px;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(12, 12, 16, 0.92));
+        border: 1px solid var(--glass-border);
+        box-shadow: 0 20px 50px -20px rgba(0, 0, 0, 0.85);
+      }
+
+      .login-card {
+        max-width: 440px;
+        margin: 48px auto;
+      }
+
+      h1, h2 { margin: 0 0 8px; letter-spacing: -0.025em; }
+      .muted { margin: 0 0 20px; color: var(--text-secondary); font-size: 0.9rem; }
+
+      .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+      label { font-family: var(--font-mono); font-size: 0.76rem; color: var(--text-secondary); }
+
+      input {
+        width: 100%;
+        padding: 12px 14px;
+        border-radius: 14px;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        background: rgba(8, 8, 12, 0.85);
+        color: var(--text-primary);
+        font: 0.9rem var(--font-sans);
+      }
+
+      .status {
+        min-height: 20px;
+        margin-top: 10px;
+        font-size: 0.84rem;
+        color: #fca5a5;
+      }
+
+      .dash-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 20px;
+      }
+
+      .dash-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+      .table-wrap { overflow-x: auto; }
+      table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+      th, td {
+        padding: 14px 12px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        text-align: left;
+        vertical-align: top;
+      }
+      th {
+        font-family: var(--font-mono);
+        font-size: 0.74rem;
+        color: var(--text-muted);
+        text-transform: uppercase;
+      }
+      .msg-cell { max-width: 440px; white-space: pre-wrap; color: var(--text-secondary); }
+      .empty { padding: 32px; text-align: center; color: var(--text-secondary); }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a href="./index.html" class="brand">
+          <img src="./logo.png" alt="" onerror="this.style.display='none'" />
+          <span>Vignesh · Admin</span>
+        </a>
+        <div class="dash-actions">
+          <a href="./index.html" class="btn">Back to Site</a>
+          <button id="logoutBtn" type="button" class="btn" hidden>Logout</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <section id="loginView" class="card login-card">
+        <h1>Admin Sign In</h1>
+        <p class="muted">DB: <code>project_user_message</code></p>
+        <form id="loginForm">
+          <div class="field">
+            <label for="adminUser">Username</label>
+            <input id="adminUser" type="text" autocomplete="username" required />
+          </div>
+          <div class="field">
+            <label for="adminPass">Password</label>
+            <input id="adminPass" type="password" autocomplete="current-password" required />
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%;">Unlock Inbox</button>
+          <div id="loginStatus" class="status" role="alert"></div>
+        </form>
+      </section>
+
+      <section id="dashboardView" class="card" hidden>
+        <div class="dash-head">
+          <div>
+            <h2>User Messages</h2>
+            <p id="inboxMeta" class="muted" style="margin: 0;">0 messages loaded</p>
+          </div>
+          <div class="dash-actions">
+            <button id="refreshBtn" type="button" class="btn">Refresh</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Message</th>
+                <th>Received</th>
+              </tr>
+            </thead>
+            <tbody id="messagesBody"></tbody>
+          </table>
+        </div>
+        <div id="emptyInbox" class="empty" hidden>No messages found.</div>
+      </section>
+    </main>
+
+    <script>
+      const TOKEN_KEY = "vignesh_admin_token_v1";
+      const LOCAL_API = "http://127.0.0.1:8000";
+      const HOSTED_API = "https://project-backend-h982.onrender.com";
+
+      const loginView = document.getElementById("loginView");
+      const dashboardView = document.getElementById("dashboardView");
+      const loginForm = document.getElementById("loginForm");
+      const loginStatus = document.getElementById("loginStatus");
+      const messagesBody = document.getElementById("messagesBody");
+      const emptyInbox = document.getElementById("emptyInbox");
+      const inboxMeta = document.getElementById("inboxMeta");
+      const logoutBtn = document.getElementById("logoutBtn");
+      const refreshBtn = document.getElementById("refreshBtn");
+
+      function getApiBase() {
+        const isLocal =
+          window.location.hostname === "localhost" ||
+          window.location.hostname === "127.0.0.1" ||
+          window.location.protocol === "file:";
+        return isLocal ? LOCAL_API : HOSTED_API;
+      }
+
+      function escapeHtml(value) {
+        return String(value ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function showDashboard(show) {
+        loginView.hidden = show;
+        dashboardView.hidden = !show;
+        logoutBtn.hidden = !show;
+      }
+
+      async function fetchMessages() {
+        const token = sessionStorage.getItem(TOKEN_KEY);
+        if (!token) return showDashboard(false);
+
+        const res = await fetch(`${getApiBase()}/api/admin/messages`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+
+        if (res.status === 401) {
+          sessionStorage.removeItem(TOKEN_KEY);
+          showDashboard(false);
+          loginStatus.textContent = "Session expired. Sign in again.";
+          return;
+        }
+
+        const data = await res.json();
+        const items = Array.isArray(data.messages) ? data.messages : [];
+        inboxMeta.textContent = `${items.length} message${items.length === 1 ? "" : "s"}`;
+        emptyInbox.hidden = items.length > 0;
+
+        messagesBody.innerHTML = items.map((m) => `
+          <tr>
+            <td>${escapeHtml(m.name)}</td>
+            <td><a href="mailto:${escapeHtml(m.email)}" style="color:#fff;">${escapeHtml(m.email)}</a></td>
+            <td class="msg-cell">${escapeHtml(m.message)}</td>
+            <td>${escapeHtml(m.created_at || "")}</td>
+          </tr>
+        `).join("");
+      }
+
+      loginForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        loginStatus.textContent = "Signing in...";
+        const username = document.getElementById("adminUser").value.trim();
+        const password = document.getElementById("adminPass").value;
+
+        try {
+          const res = await fetch(`${getApiBase()}/api/admin/login`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ username, password })
+          });
+          const data = await res.json();
+          if (!res.ok || !data.token) throw new Error(data.detail || "Invalid credentials");
+
+          sessionStorage.setItem(TOKEN_KEY, data.token);
+          loginStatus.textContent = "";
+          showDashboard(true);
+          await fetchMessages();
+        } catch (err) {
+          loginStatus.textContent = err.message || "Login failed";
+        }
+      });
+
+      refreshBtn.addEventListener("click", () => fetchMessages().catch(() => {}));
+      logoutBtn.addEventListener("click", () => {
+        sessionStorage.removeItem(TOKEN_KEY);
+        showDashboard(false);
+      });
+
+      if (sessionStorage.getItem(TOKEN_KEY)) {
+        showDashboard(true);
+        fetchMessages().catch(() => showDashboard(false));
+      }
+    </script>
+  </body>
+</html>
