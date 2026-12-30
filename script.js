@@ -409,10 +409,8 @@ function initHeroDag() {
   }
 
   function resizeCanvas() {
-    const parentW = ffCanvas.parentElement?.clientWidth || window.innerWidth;
-    const isMobileViewport = window.innerWidth <= 768;
-    ffWidth = isMobileViewport ? Math.max(320, parentW) : Math.max(800, parentW);
-    ffHeight = isMobileViewport ? 300 : Math.max(450, ffCanvas.parentElement?.clientHeight || 450);
+    ffWidth = Math.max(800, ffCanvas.parentElement.clientWidth);
+    ffHeight = Math.max(450, ffCanvas.parentElement.clientHeight);
     ffCanvas.width = ffWidth;
     ffCanvas.height = ffHeight;
     initNetwork();
@@ -518,7 +516,7 @@ function initHeroDag() {
       ffCtx.fill();
     });
 
-    ffCtx.font = ffWidth <= 520 ? "600 8.5px 'Inter', sans-serif" : "600 11.5px 'Inter', sans-serif";
+    ffCtx.font = "600 11.5px 'Inter', sans-serif";
     ffCtx.fillStyle = "#cbd5e1";
     ffCtx.textAlign = "center";
     layers.forEach((count, li) =>

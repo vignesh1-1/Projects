@@ -471,3 +471,5 @@ code { font-family: var(--font-mono); font-size: 0.88em; color: var(--text-prima
   .about-card, .contact-card { padding: 20px; }
   .modal-chip-btn { display: none; }
 }
+
+
