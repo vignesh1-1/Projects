@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Vignesh — Chat</title>
+    <link rel="icon" type="image/png" href="./logo.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <link rel="stylesheet" href="./styles.css" />
+    <style>
+      html, body {
+        height: 100dvh;
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+        background: transparent;
+      }
+
+      .chat-shell {
+        width: 100vw;
+        max-width: 100vw;
+        height: 100dvh;
+        padding: 0;
+        margin: 0;
+        display: flex;
+        align-items: stretch;
+        justify-content: stretch;
+      }
+
+      .chat-frame {
+        width: 100%;
+        height: 100%;
+        border-radius: 0;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.025), rgba(10, 10, 14, 0.24));
+        border: 0;
+        box-shadow: none;
+        backdrop-filter: blur(2px) saturate(110%);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .chat-frame-head {
+        padding: 14px 24px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        background: rgba(10, 10, 14, 0.28);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        flex-shrink: 0;
+      }
+
+      .chat-person {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .chat-frame-head .holo-system {
+        transform: scale(0.92);
+        transform-origin: left center;
+        width: 56px;
+        height: 64px;
+      }
+
+      .chat-person h1 {
+        margin: 0;
+        font-size: 1.08rem;
+        font-weight: 600;
+        letter-spacing: -0.015em;
+      }
+
+      .chat-status-line {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.78rem;
+        color: var(--text-secondary);
+      }
+
+      .online-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #22c55e;
+        box-shadow: 0 0 8px rgba(34, 197, 94, 0.75);
+      }
+
+      .online-dot.is-syncing {
+        animation: statusPulse 1.1s ease-in-out infinite;
+      }
+
+      @keyframes statusPulse {
+        0%, 100% { transform: scale(1); opacity: 1; }
+        50% { transform: scale(1.35); opacity: 0.55; }
+      }
+
+      .sync-label {
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        color: var(--text-muted);
+      }
+
+      .home-btn {
+        min-height: 36px;
+        padding: 0 16px;
+        font-size: 0.8rem;
+        background: rgba(18, 18, 24, 0.35);
+      }
+
+      .intro-gate {
+        flex: 1;
+        padding: 36px 24px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 20px;
+        max-width: 560px;
+        width: 100%;
+        margin: 0 auto;
+      }
+
+      .intro-gate h2 {
+        margin: 0;
+        font-family: "Space Grotesk", var(--font-sans);
+        font-size: clamp(1.5rem, 3vw, 2rem);
+        letter-spacing: -0.03em;
+      }
+
+      .intro-gate p {
+        margin: 6px 0 0;
+        color: var(--text-secondary);
+        font-size: 0.92rem;
+        line-height: 1.55;
+      }
+
+      .intro-form {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .field-group {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .field-group label {
+        font-size: 0.8rem;
+        font-weight: 500;
+        color: var(--text-secondary);
+      }
+
+      .field-optional {
+        color: var(--text-muted);
+        font-weight: 400;
+      }
+
+      .chat-body {
+        position: relative;
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* 2. Soft center vignette */
+      .chat-body::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: radial-gradient(
+          ellipse 68% 62% at 50% 48%,
+          rgba(0, 0, 0, 0.38) 0%,
+          rgba(0, 0, 0, 0.14) 62%,
+          rgba(0, 0, 0, 0) 100%
+        );
+        z-index: 0;
+      }
+
+      .chat-stream {
+        position: relative;
+        z-index: 1;
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        padding: 24px 28px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        background: transparent;
+      }
+
+      .msg {
+        max-width: 72%;
+        padding: 12px 16px;
+        border-radius: 18px;
+        font-size: 0.94rem;
+        line-height: 1.52;
+        overflow-wrap: anywhere;
+      }
+
+      .msg.user {
+        align-self: flex-end;
+        background: rgba(255, 255, 255, 0.94);
+        color: #000000;
+        border-bottom-right-radius: 4px;
+      }
+
+      .msg.admin {
+        align-self: flex-start;
+        background: rgba(18, 22, 32, 0.62);
+        color: #f1f5f9;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-bottom-left-radius: 4px;
+      }
+
+      .msg-meta {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 8px;
+        margin-top: 5px;
+        font-family: var(--font-mono);
+        font-size: 0.68rem;
+        opacity: 0.68;
+      }
+
+      .msg.admin .msg-meta {
+        justify-content: flex-start;
+      }
+
+      /* 3. Starter chips + 5. Floating glass composer */
+      .composer-dock {
+        position: relative;
+        z-index: 1;
+        padding: 0 20px 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        flex-shrink: 0;
+      }
+
+      .starter-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .starter-chips[hidden] {
+        display: none;
+      }
+
+      .starter-chip {
+        padding: 6px 13px;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        background: rgba(14, 16, 22, 0.56);
+        backdrop-filter: blur(10px);
+        color: var(--text-secondary);
+        font-size: 0.78rem;
+        cursor: pointer;
+        transition: border-color 160ms ease, color 160ms ease, transform 160ms ease;
+      }
+
+      .starter-chip:hover {
+        color: #ffffff;
+        border-color: rgba(255, 255, 255, 0.42);
+        transform: translateY(-1px);
+      }
+
+      .chat-composer {
+        padding: 10px 12px 10px 16px;
+        border-radius: 22px;
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        display: flex;
+        gap: 10px;
+        align-items: flex-end;
+        background: rgba(10, 12, 18, 0.54);
+        backdrop-filter: blur(14px) saturate(135%);
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+        transition: border-color 180ms ease, box-shadow 180ms ease;
+      }
+
+      .chat-composer:focus-within {
+        border-color: rgba(255, 255, 255, 0.42);
+        box-shadow: 0 12px 36px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(255, 255, 255, 0.14);
+      }
+
+      .chat-composer textarea {
+        flex: 1;
+        min-height: 44px;
+        max-height: 150px;
+        resize: none;
+        padding: 10px 4px;
+        border: 0;
+        background: transparent;
+        color: #ffffff;
+        font: 0.94rem var(--font-sans);
+        outline: none;
+      }
+
+      .chat-send {
+        min-height: 44px;
+        padding: 0 20px;
+        flex-shrink: 0;
+      }
+
+      @media (max-width: 720px) {
+        .msg {
+          max-width: 88%;
+        }
+        .intro-gate {
+          padding: 28px 20px;
+        }
+        .composer-dock {
+          padding: 0 12px 14px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="ambient-canvas" aria-hidden="true">
+      <div class="box-grid"></div>
+      <canvas id="gridTracers" class="grid-tracers-canvas"></canvas>
+      <div class="liquid-blob blob-1"></div>
+      <div class="liquid-blob blob-2"></div>
+      <div class="liquid-blob blob-3"></div>
+      <div class="liquid-blob blob-4"></div>
+    </div>
+
+    <main class="chat-shell">
+      <section class="chat-frame" aria-label="Chat with Vignesh">
+        <div class="chat-frame-head">
+          <div class="chat-person">
+            <div class="holo-system" aria-hidden="true">
+              <div class="monitor" id="retroTerm">
+                <div class="screen">
+                  <div class="face" id="faceText">◕⁠‿⁠⁠◕</div>
+                </div>
+              </div>
+              <div class="holo-cone"></div>
+              <div class="emitter-base">
+                <div class="emitter-lens"></div>
+              </div>
+            </div>
+            <div>
+              <h1>Vignesh</h1>
+              <div class="chat-status-line">
+                <span id="statusDot" class="online-dot" aria-hidden="true"></span>
+                <span>Direct Conversation</span>
+                <span id="syncLabel" class="sync-label">Ready</span>
+              </div>
+            </div>
+          </div>
+          <a href="./index.html" class="btn btn-glass home-btn">
+            <i class="fa-solid fa-house" aria-hidden="true"></i>
+            <span>Home</span>
+          </a>
+        </div>
+
+        <div id="introGate" class="intro-gate">
+          <div>
+            <h2>Start a conversation</h2>
+            <p>Enter your name to begin. Email is optional if you'd like a follow-up later.</p>
+          </div>
+
+          <form id="introForm" class="intro-form">
+            <div class="field-group">
+              <label for="visitorName">Name</label>
+              <input
+                id="visitorName"
+                type="text"
+                class="glass-input"
+                placeholder="Your name"
+                maxlength="120"
+                required
+              />
+            </div>
+
+            <div class="field-group">
+              <label for="visitorEmail">Email <span class="field-optional">(optional)</span></label>
+              <input
+                id="visitorEmail"
+                type="email"
+                class="glass-input"
+                placeholder="you@example.com"
+              />
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="min-height:44px;margin-top:4px;">
+              <span>Start Chat</span>
+              <span aria-hidden="true">&rarr;</span>
+            </button>
+          </form>
+        </div>
+
+        <div id="chatBody" class="chat-body" hidden>
+          <div id="chatStream" class="chat-stream" role="log" aria-live="polite"></div>
+
+          <div class="composer-dock">
+            <div id="starterChips" class="starter-chips" aria-label="Quick starters">
+              <button type="button" class="starter-chip" data-text="Hey Vignesh, quick question about your projects.">Say hi</button>
+              <button type="button" class="starter-chip" data-text="I'd like to discuss a project idea with you.">Project inquiry</button>
+              <button type="button" class="starter-chip" data-text="Are you open to collaborating on an AI or full-stack build?">Collaboration</button>
+            </div>
+
+            <form id="chatForm" class="chat-composer">
+              <textarea
+                id="chatInput"
+                rows="1"
+                placeholder="Type a message..."
+                required
+              ></textarea>
+              <button type="submit" class="btn btn-primary chat-send" aria-label="Send message">
+                <span>Send</span>
+                <i class="fa-regular fa-paper-plane" aria-hidden="true"></i>
+              </button>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+    <script>
+      const GRID_SIZE = 56;
+      const TRACER_COLORS = [
+        { stroke: "255, 69, 58", glow: "#ff453a" },
+        { stroke: "59, 130, 246", glow: "#3b82f6" },
+        { stroke: "34, 197, 94", glow: "#22c55e" },
+        { stroke: "250, 204, 21", glow: "#facc15" }
+      ];
+
+      (function initGridTracers() {
+        const canvas = document.getElementById("gridTracers");
+        if (!canvas) return;
+        const ctx = canvas.getContext("2d");
+        const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const isMobile = () => window.innerWidth <= 720 || window.matchMedia("(pointer: coarse)").matches;
+        let width = 0, height = 0, cols = 0, rows = 0, tracers = [], lastFrameTime = 0;
+        const dirs = [{ dx: 1, dy: 0 }, { dx: -1, dy: 0 }, { dx: 0, dy: -1 }, { dx: 0, dy: 1 }];
+
+        function drawWhiteGrid() {
+          ctx.beginPath();
+          ctx.strokeStyle = "rgba(255,255,255,0.145)";
+          ctx.lineWidth = 1;
+          for (let x = 0; x <= width; x += GRID_SIZE) { ctx.moveTo(x + 0.5, 0); ctx.lineTo(x + 0.5, height); }
+          for (let y = 0; y <= height; y += GRID_SIZE) { ctx.moveTo(0, y + 0.5); ctx.lineTo(width, y + 0.5); }
+          ctx.stroke();
+        }
+
+        function createTracer(i) {
+          const palette = TRACER_COLORS[i % TRACER_COLORS.length];
+          const c = Math.floor(Math.random() * cols), r = Math.floor(Math.random() * rows);
+          return {
+            palette, col: c, row: r,
+            dir: dirs[Math.floor(Math.random() * dirs.length)],
+            progress: 0, speed: 0.018 + Math.random() * 0.018,
+            segmentStepsLeft: 1 + Math.floor(Math.random() * 4),
+            maxTrailPoints: isMobile() ? 8 : 14 + Math.floor(Math.random() * 12),
+            path: [{ x: c * GRID_SIZE + 0.5, y: r * GRID_SIZE + 0.5 }]
+          };
+        }
+
+        function resize() {
+          const dpr = isMobile() ? 1 : Math.min(window.devicePixelRatio || 1, 2);
+          width = window.innerWidth; height = window.innerHeight;
+          canvas.width = Math.floor(width * dpr); canvas.height = Math.floor(height * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          cols = Math.max(2, Math.ceil(width / GRID_SIZE) + 1); rows = Math.max(2, Math.ceil(height / GRID_SIZE) + 1);
+          const target = isMobile() ? 4 : 12;
+          if (tracers.length !== target) tracers = Array.from({ length: target }, (_, i) => createTracer(i));
+          if (prefersReduced) { ctx.clearRect(0, 0, width, height); drawWhiteGrid(); }
+        }
+        resize();
+        window.addEventListener("resize", resize, { passive: true });
+        if (prefersReduced) return;
+
+        function step(now) {
+          window.requestAnimationFrame(step);
+          if (isMobile() && now - lastFrameTime < 33) return;
+          lastFrameTime = now;
+          ctx.clearRect(0, 0, width, height);
+          drawWhiteGrid();
+          for (const t of tracers) {
+            t.progress += isMobile() ? t.speed * 1.6 : t.speed;
+            if (t.progress >= 1) {
+              t.progress = 0; t.col += t.dir.dx; t.row += t.dir.dy;
+              t.path.push({ x: t.col * GRID_SIZE + 0.5, y: t.row * GRID_SIZE + 0.5 });
+              if (t.path.length > t.maxTrailPoints) t.path.shift();
+              if (--t.segmentStepsLeft <= 0) {
+                const cand = dirs.filter((d) => t.col + d.dx >= 0 && t.col + d.dx <= cols && t.row + d.dy >= 0 && t.row + d.dy <= rows);
+                const nonRev = cand.filter((d) => !(d.dx === -t.dir.dx && d.dy === -t.dir.dy));
+                const pool = nonRev.length && Math.random() > 0.14 ? nonRev : cand;
+                t.dir = pool.length ? pool[Math.floor(Math.random() * pool.length)] : { dx: -t.dir.dx, dy: -t.dir.dy };
+                t.segmentStepsLeft = 1 + Math.floor(Math.random() * 4);
+              }
+            }
+            const hx = t.col * GRID_SIZE + 0.5 + t.dir.dx * t.progress * GRID_SIZE;
+            const hy = t.row * GRID_SIZE + 0.5 + t.dir.dy * t.progress * GRID_SIZE;
+            const pts = [...t.path, { x: hx, y: hy }];
+            for (let i = 0; i < pts.length - 1; i++) {
+              ctx.beginPath();
+              ctx.moveTo(pts[i].x, pts[i].y);
+              ctx.lineTo(pts[i + 1].x, pts[i + 1].y);
+              ctx.strokeStyle = `rgba(${t.palette.stroke}, ${(((i + 1) / pts.length) * 0.78).toFixed(3)})`;
+              ctx.lineWidth = 1.6;
+              ctx.stroke();
+            }
+            ctx.beginPath();
+            ctx.arc(hx, hy, 2.7, 0, Math.PI * 2);
+            ctx.fillStyle = t.palette.glow;
+            ctx.fill();
+          }
+        }
+        window.requestAnimationFrame(step);
+      })();
+
+      const IS_LOCAL =
+        window.location.hostname === "localhost" ||
+        window.location.hostname === "127.0.0.1" ||
+        window.location.protocol === "file:";
+      const API_BASE = IS_LOCAL ? "http://127.0.0.1:8000" : "https://project-backend-h982.onrender.com";
+
+      const THREAD_KEY = "vignesh_chat_thread_v1";
+      const PROFILE_KEY = "vignesh_chat_profile_v1";
+      const CACHE_KEY = "vignesh_chat_messages_v1";
+
+      const introGate = document.getElementById("introGate");
+      const introForm = document.getElementById("introForm");
+      const visitorName = document.getElementById("visitorName");
+      const visitorEmail = document.getElementById("visitorEmail");
+      const chatBody = document.getElementById("chatBody");
+      const chatStream = document.getElementById("chatStream");
+      const starterChips = document.getElementById("starterChips");
+      const chatForm = document.getElementById("chatForm");
+      const chatInput = document.getElementById("chatInput");
+      const statusDot = document.getElementById("statusDot");
+      const syncLabel = document.getElementById("syncLabel");
+      const faceText = document.getElementById("faceText");
+      const toastEl = document.getElementById("toast");
+
+      let threadId = localStorage.getItem(THREAD_KEY) || "";
+      let pollTimer = null;
+
+      function setSyncState(text, syncing = false) {
+        if (syncLabel) syncLabel.textContent = text;
+        if (statusDot) statusDot.classList.toggle("is-syncing", syncing);
+      }
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.hidden = false;
+        requestAnimationFrame(() => toastEl.classList.add("is-visible"));
+        setTimeout(() => {
+          toastEl.classList.remove("is-visible");
+          setTimeout(() => { toastEl.hidden = true; }, 220);
+        }, 2200);
+      }
+
+      function readCache() {
+        try {
+          const raw = JSON.parse(localStorage.getItem(CACHE_KEY) || "{}");
+          return raw && raw.threadId === threadId && Array.isArray(raw.messages) ? raw.messages : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function writeCache(messages) {
+        try {
+          localStorage.setItem(CACHE_KEY, JSON.stringify({ threadId, messages }));
+        } catch {}
+      }
+
+      function formatTime(iso) {
+        if (!iso) return "";
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return "";
+        return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      }
+
+      function renderMessages(messages) {
+        chatStream.innerHTML = "";
+        const hasUserMsg = messages.some((m) => m.sender_role === "user");
+        if (starterChips) starterChips.hidden = hasUserMsg;
+
+        if (!messages.length) {
+          const welcome = document.createElement("div");
+          welcome.className = "msg admin";
+          welcome.textContent = "Hey! Feel free to drop your message here — I'll get back to you soon.";
+          chatStream.appendChild(welcome);
+          return;
+        }
+
+        messages.forEach((m) => {
+          const bubble = document.createElement("div");
+          bubble.className = `msg ${m.sender_role === "admin" ? "admin" : "user"}`;
+          const textNode = document.createElement("div");
+          textNode.textContent = m.text;
+          bubble.appendChild(textNode);
+
+          const meta = document.createElement("div");
+          meta.className = "msg-meta";
+          const time = formatTime(m.created_at);
+          if (time) {
+            const tSpan = document.createElement("span");
+            tSpan.textContent = time;
+            meta.appendChild(tSpan);
+          }
+          if (m.sender_role === "user") {
+            const cue = document.createElement("span");
+            cue.textContent = m.pending ? "Sending..." : "Delivered";
+            meta.appendChild(cue);
+          }
+          if (meta.childNodes.length) bubble.appendChild(meta);
+          chatStream.appendChild(bubble);
+        });
+        chatStream.scrollTop = chatStream.scrollHeight;
+      }
+
+      function enterChatMode() {
+        introGate.remove();
+        chatBody.hidden = false;
+        renderMessages(readCache());
+        chatInput.focus();
+      }
+
+      async function fetchMessages() {
+        if (!threadId) return;
+        setSyncState("Syncing...", true);
+        try {
+          const res = await fetch(`${API_BASE}/api/chat/threads/${encodeURIComponent(threadId)}/messages`);
+          if (!res.ok) {
+            setSyncState("Offline", false);
+            return;
+          }
+          const data = await res.json();
+          const msgs = data.messages || [];
+          writeCache(msgs);
+          renderMessages(msgs);
+          setSyncState("Live", false);
+          if (faceText) faceText.textContent = "◕⁠‿⁠◕";
+        } catch {
+          setSyncState("Cached", false);
+        }
+      }
+
+      introForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const name = visitorName.value.trim();
+        const email = visitorEmail.value.trim();
+        if (!name) return;
+
+        localStorage.setItem(PROFILE_KEY, JSON.stringify({ name, email }));
+        const payload = { name };
+        if (email) payload.email = email;
+
+        setSyncState("Connecting...", true);
+        try {
+          const res = await fetch(`${API_BASE}/api/chat/threads`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          if (res.ok) {
+            const data = await res.json();
+            threadId = data.thread.thread_id;
+            localStorage.setItem(THREAD_KEY, threadId);
+          }
+        } catch {}
+
+        if (!threadId) {
+          threadId = `local_${Date.now()}`;
+          localStorage.setItem(THREAD_KEY, threadId);
+        }
+
+        enterChatMode();
+        await fetchMessages();
+        clearInterval(pollTimer);
+        pollTimer = setInterval(fetchMessages, 4000);
+      });
+
+      document.querySelectorAll(".starter-chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          chatInput.value = chip.dataset.text || "";
+          chatForm.requestSubmit();
+        });
+      });
+
+      async function sendMessageText(text) {
+        if (!text || !threadId) return;
+        chatInput.value = "";
+        setSyncState("Sending...", true);
+        if (faceText) faceText.textContent = "🤔";
+
+        const profile = JSON.parse(localStorage.getItem(PROFILE_KEY) || "{}");
+        const optimisticMsg = {
+          sender_role: "user",
+          sender_name: profile.name || "Visitor",
+          text,
+          created_at: new Date().toISOString(),
+          pending: true
+        };
+        const nextCache = [...readCache(), optimisticMsg];
+        writeCache(nextCache);
+        renderMessages(nextCache);
+
+        try {
+          if (threadId.startsWith("local_") && profile.name) {
+            const created = await fetch(`${API_BASE}/api/chat/threads`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ name: profile.name, ...(profile.email ? { email: profile.email } : {}) })
+            });
+            if (created.ok) {
+              const d = await created.json();
+              threadId = d.thread.thread_id;
+              localStorage.setItem(THREAD_KEY, threadId);
+            }
+          }
+          const res = await fetch(`${API_BASE}/api/chat/threads/${encodeURIComponent(threadId)}/messages`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text })
+          });
+          if (res.ok) await fetchMessages();
+          else setSyncState("Saved locally", false);
+        } catch {
+          setSyncState("Saved locally", false);
+          showToast("Saved locally — will sync when connected.");
+        }
+      }
+
+      chatForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const text = chatInput.value.trim();
+        await sendMessageText(text);
+      });
+
+      chatInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          chatForm.requestSubmit();
+        }
+      });
+
+      if (threadId || localStorage.getItem(PROFILE_KEY)) {
+        enterChatMode();
+        fetchMessages();
+        pollTimer = setInterval(fetchMessages, 4000);
+      }
+    </script>
+  </body>
+</html>

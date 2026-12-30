@@ -28,7 +28,6 @@ const DAG_LAYER_META = [
 const SECTION_CONTEXT_CHIPS = {
   top: ["What is your strongest AI project?", "How do you deploy models to production?"],
   capstone: ["Explain BITS RADAR's RBAC", "How does G+ use Gemini AI?"],
-  capabilities: ["What are your core tech stack tools?", "How do you approach system engineering?"],
   "ai-assistant": ["What embedding model do you use?", "How does this semantic search work?"],
   background: ["Tell me about the Technglobal internship", "What is your BCA focus at CMR University?"],
   contact: ["Are you open to AI/Full-Stack roles?", "What is the fastest way to collaborate?"]
@@ -182,6 +181,12 @@ let notifTimer = null;
 let isThumbDragging = false;
 let dragStartY = 0;
 let dragStartScrollTop = 0;
+
+function refreshLucideIcons() {
+  if (window.lucide && typeof window.lucide.createIcons === "function") {
+    window.lucide.createIcons();
+  }
+}
 
 function getProjectKey(project) {
   return String(project?.id ?? project?.title ?? "");
@@ -855,6 +860,7 @@ function renderProjects() {
   projectsGridEl.innerHTML = "";
   if (emptyStateEl) emptyStateEl.hidden = filtered.length > 0;
   regular.forEach((p, i) => projectsGridEl.appendChild(createProjectCard(p, i)));
+  refreshLucideIcons();
   if (!state.hasRevealedCards) { observeReveals(document); state.hasRevealedCards = true; }
 }
 
@@ -893,9 +899,10 @@ function closeCompareModal() {
 function getCommandItems() {
   const items = [
     { label: "Jump to Capstone", hint: "Section", run: () => document.getElementById("capstone")?.scrollIntoView({ behavior: "smooth" }) },
-    { label: "Jump to Capabilities & Stack", hint: "Section", run: () => document.getElementById("capabilities")?.scrollIntoView({ behavior: "smooth" }) },
     { label: "Jump to CYANX AI Assistant", hint: "AI", run: () => document.getElementById("ai-assistant")?.scrollIntoView({ behavior: "smooth" }) },
     { label: "Jump to Background", hint: "Section", run: () => document.getElementById("background")?.scrollIntoView({ behavior: "smooth" }) },
+    { label: "Jump to Contact", hint: "Section", run: () => document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" }) },
+    { label: "Start Conversation", hint: "Chat", run: () => { window.location.href = "./chat.html"; } },
     { label: "Open Admin Inbox", hint: "Admin", run: () => { window.location.href = "./admin.html"; } },
     { label: "Copy Email (vigneshblrind@gmail.com)", hint: "Clipboard", run: () => copyText("vigneshblrind@gmail.com", "Email copied") }
   ];
@@ -1211,7 +1218,7 @@ function updateScrollSpyAndProgress() {
   const docH = document.documentElement.scrollHeight - window.innerHeight;
   if (scrollProgressBarEl) scrollProgressBarEl.style.width = `${(docH > 0 ? Math.min(100, Math.max(0, (window.scrollY / docH) * 100)) : 0).toFixed(2)}%`;
   let currentId = "top";
-  for (const id of ["top", "capstone", "capabilities", "ai-assistant", "background", "contact"]) {
+  for (const id of ["top", "capstone", "ai-assistant", "background", "contact"]) {
     const el = document.getElementById(id);
     if (el && el.getBoundingClientRect().top <= 160) currentId = id;
   }
@@ -1389,6 +1396,7 @@ function bindEvents() {
 
 document.addEventListener("DOMContentLoaded", () => {
   if (currentYearEl) currentYearEl.textContent = String(new Date().getFullYear());
+  refreshLucideIcons();
   initGridTracers();
   initHeroDag();
   initToolboxScroller();
