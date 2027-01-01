@@ -15,7 +15,7 @@
     "hoverPreview": "ai-hover.png",
     "gallery": ["ai.png", "ai-2.png", "ai-3.png"],
     "logo": "logo.png",
-    "tags": [],
+    "tags": ["FastAPI", "Python" , "MongoDB"],
     "highlights": [],
     "liveUrl": "",
     "repoUrl": ""
@@ -25,7 +25,7 @@
     "designNumber": 2,
     "artwork": "layers",
     "accentColor": "#a78bfa",
-    "status": "Live",
+    "status": "LIVE",
     "pinned": false,
     "title": "EXOTIC GB HUB",
     "description": "An aquatic E-Commerce store for exotic live fish, tanks, food, and decor—complete with pair pricing, cart state, and a tank calculator.",
@@ -36,7 +36,7 @@
     "hoverPreview": "",
     "gallery": ["image.png", "image-2.png"],
     "logo": "ChatGPT_Image_Jun_23__2026__10_40_41_AM-removebg-preview.png",
-    "tags": [],
+    "tags": ["Firebase" , "MongoDB" , "FastAPI" , "Python3" , "React"],
     "highlights": [],
     "liveUrl": "https://nandantechhub.github.io/EXOTIC-GB-HUB-DOWNLOAD/",
     "repoUrl": ""
@@ -46,10 +46,10 @@
     "designNumber": 3,
     "artwork": "rings",
     "accentColor": "#6ee7b7",
-    "status": "Live",
+    "status": "LIVE",
     "pinned": false,
     "title": "BMRTA",
-    "description": "A web portal for the Bengaluru Metropolitan Regional Transport Agency to view regional transit info in one place, Clean commuter-facing site for BMRTA, organizing Bengaluru regional transport details without clutter.",
+    "description": "Bengaluru Metropolitan Regional Transport Agency to view regional transit info in one place, Clean commuter-facing site for BMRTA.",
     "fullDescription": "A web project for the Bengaluru Metropolitan Regional Transport Agency (BMRTA) hosted on GitHub Pages. It focuses on clear layout, quick navigation, and accessible regional transit info for commuters in Bengaluru.",
     "category": "Tools",
     "year": "2026",
@@ -57,7 +57,7 @@
     "hoverPreview": "",
     "gallery": ["bmrta.png", "bmrta-2.png"],
     "logo": "ChatGPT Image Jun 7, 2026, 02_57_26 PM.png",
-    "tags": [],
+    "tags": ["PostgreSQL"],
     "highlights": [],
     "liveUrl": "https://vignesh1-1.github.io/BMRTA/",
     "repoUrl": ""
@@ -78,7 +78,7 @@
     "hoverPreview": "",
     "gallery": ["portfolio.png"],
     "logo": "logo.png",
-    "tags": [],
+    "tags": ["Render" , "Python" , "FastAPI" , "All-MiniLM-L6-v2"],
     "highlights": [],
     "liveUrl": "",
     "repoUrl": ""
@@ -99,7 +99,7 @@
     "hoverPreview": "",
     "gallery": ["bank.png", "bank-2.png"],
     "logo": "Gemini_Generated_Image_t6fj1wt6fj1wt6fj (1).png",
-    "tags": [],
+    "tags": ["Full-stack" , "FastAPI" , "Postman" , "MySQL (XAMPP)"],
     "highlights": [],
     "liveUrl": "",
     "repoUrl": ""
@@ -120,9 +120,32 @@
     "hoverPreview": "",
     "gallery": ["BUG.png"],
     "logo": "bugg.png",
+    "tags": ["Full-stack" , "Flask" , "Grapy" , "MySQL (XAMPP)"],
+    "highlights": [],
+    "liveUrl": "",
+    "repoUrl": ""
+  },
+  
+    {
+    "id": "7",
+    "designNumber": 6,
+    "artwork": "frame",
+    "accentColor": "#c4b5fd",
+    "status": "Archived",
+    "pinned": false,
+    "title": "B.I.T.S RADAR SYSTEM",
+    "description": "Bug & Issue Tracking System designed to manage software tickets across the SDLC, featuring RBAC, RESTful APIs, bulk operations, audit trails, analytics, and responsive UI.",
+    "fullDescription": "",
+    "category": "Interfaces",
+    "year": "2026",
+    "image": "",
+    "hoverPreview": "",
+    "gallery": [""],
+    "logo": "",
     "tags": [],
     "highlights": [],
     "liveUrl": "",
     "repoUrl": ""
+
   }
 ]

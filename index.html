@@ -5,7 +5,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Vignesh — Capstone</title>
+    <title>VIGNESH P — Capstone</title>
     <link rel="icon" type="image/png" href="logo.png" />
     <link rel="preconnect" href="https://fonts.googleapis" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -30,12 +30,12 @@
         <a href="#top" class="brand">
           <img
             src="./logo.png"
-            alt="Vignesh logo"
+            alt="VIGNESH P logo"
             class="brand-logo"
             onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex';"
           />
           <span class="brand-logo-fallback" style="display:none;" aria-hidden="true">V</span>
-          <span>Vignesh</span>
+          <span>VIGNESH P</span>
         </a>
 
         <div class="header-actions">
@@ -44,9 +44,6 @@
             <a href="#capstone">CAPSTONE</a>
             <a href="#ai-assistant">ASSISTANT</a>
             <a href="#background">BACKGROUND</a>
-            <button id="openCmdPaletteBtn" type="button" class="nav-cmd-btn" aria-label="Open command palette">
-              <kbd>⌘K</kbd>
-            </button>
             <a href="./chat.html" class="nav-chat-btn">
               <span>START CONVERSATION</span>
               <i class="fa-regular fa-comment-dots" aria-hidden="true"></i>
@@ -58,6 +55,9 @@
                 <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
               </svg>
             </a>
+            <button id="openCmdPaletteBtn" type="button" class="nav-cmd-btn" aria-label="Open command palette">
+              <kbd>⌘K</kbd>
+            </button>
           </nav>
 
           <button
@@ -96,6 +96,95 @@
         <span id="scrollProgressBar" class="scroll-progress-bar"></span>
       </div>
     </header>
+
+    <!-- Cookies Preferences Top-Right Slide-In / Slide-Out Popup -->
+    <aside
+      id="cookieConsentPopup"
+      class="cookie-popup"
+      role="dialog"
+      aria-modal="false"
+      aria-labelledby="cookiePopupTitle"
+      hidden
+    >
+      <div class="cookie-popup-head">
+        <div>
+          <h2 id="cookiePopupTitle" class="cookie-popup-title">Cookies Preferences</h2>
+          <p class="cookie-popup-desc">
+            We use cookies to ensure you get the best experience, save optional preferences, and maintain AI context.
+          </p>
+        </div>
+        <button
+          id="cookiePopupClose"
+          type="button"
+          class="cookie-popup-close"
+          aria-label="Close cookies preferences"
+        >
+          &times;
+        </button>
+      </div>
+
+      <div class="cookie-options">
+        <div class="cookie-option-item">
+          <div class="cookie-option-row">
+            <div class="cookie-option-label">
+              <strong>Strictly Necessary</strong>
+              <button type="button" class="cookie-know-more" data-cookie-info="necessary">Know more</button>
+            </div>
+            <label class="cookie-switch" aria-label="Strictly Necessary cookies (always enabled)">
+              <input type="checkbox" checked disabled />
+              <span class="cookie-slider"></span>
+            </label>
+          </div>
+          <p class="cookie-option-detail" data-cookie-detail="necessary" hidden>
+            Required for core routing, security, and saving your cookie consent choice. Cannot be disabled.
+          </p>
+        </div>
+
+        <div class="cookie-option-item">
+          <div class="cookie-option-row">
+            <div class="cookie-option-label">
+              <strong>AI Chat History</strong>
+              <button type="button" class="cookie-know-more" data-cookie-info="chatHistory">Know more</button>
+            </div>
+            <label class="cookie-switch" aria-label="AI Chat History storage">
+              <input id="cookieChatHistoryToggle" type="checkbox" />
+              <span class="cookie-slider"></span>
+            </label>
+          </div>
+          <p class="cookie-option-detail" data-cookie-detail="chatHistory" hidden>
+            Stores your recent CYANX AI messages and telemetry locally so conversations persist across reloads.
+          </p>
+        </div>
+
+        <div class="cookie-option-item">
+          <div class="cookie-option-row">
+            <div class="cookie-option-label">
+              <strong>Saved Projects</strong>
+              <button type="button" class="cookie-know-more" data-cookie-info="savedProjects">Know more</button>
+            </div>
+            <label class="cookie-switch" aria-label="Saved Projects storage">
+              <input id="cookieSavedToggle" type="checkbox" />
+              <span class="cookie-slider"></span>
+            </label>
+          </div>
+          <p class="cookie-option-detail" data-cookie-detail="savedProjects" hidden>
+            Stores bookmarked capstone projects and comparison selections locally in your browser.
+          </p>
+        </div>
+      </div>
+
+      <div class="cookie-popup-actions">
+        <button id="cookieAcceptNecessaryBtn" type="button" class="cookie-btn cookie-btn--ghost">
+          Accept Necessary
+        </button>
+        <button id="cookieSavePrefsBtn" type="button" class="cookie-btn cookie-btn--secondary">
+          Save Preferences
+        </button>
+        <button id="cookieAcceptAllBtn" type="button" class="cookie-btn cookie-btn--primary">
+          Accept All
+        </button>
+      </div>
+    </aside>
 
     <aside
       id="portfolioPopup"
@@ -171,9 +260,9 @@
               <span>Open to AI &amp; Full-Stack roles &middot; Bengaluru / Remote</span>
             </div>
 
-            <h1 class="hero-title">Vignesh</h1>
+            <h1 class="hero-title">VIGNESH &emsp13;P</h1>
             <p class="hero-bio">
-              I am <strong>Vignesh</strong>, an AI engineer and a Full-Stack Developer focused on
+              I am <strong>VIGNESH P</strong>, an AI engineer and a Full-Stack Developer focused on
               <strong>AI-AGENTS</strong> and <strong>LLM</strong> powered features, building
               <strong>API's</strong> and backend systems that make systems intelligent and ship software
               products.
@@ -321,76 +410,22 @@
       </section>
 
       <!-- AI ASSISTANT SECTION -->
-      <section id="ai-assistant" class="ai-section dark-mode">
+      <section id="ai-assistant" class="ai-section">
         <div class="ai-container">
-          <div class="ai-left reveal-left">
-            <div class="approach-badge">
-              <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>
-              <i data-lucide="sparkles" aria-hidden="true"></i>
-              AGENTIC INFERENCE &amp; PIPELINE
-            </div>
-            <h2 class="approach-heading">TALK WITH CYANX AI</h2>
-            <p class="section-p">
-              Bypass static bio parsing with an active semantic retrieval pipeline. Your input is tokenized and projected into a 384-dimensional dense vector space using all-MiniLM-L6-v2, executing real-time cosine similarity search across my engineering knowledge base via an asynchronous FastAPI backend deployed on Render.
-            </p>
-
-            <div class="try-asking-label">TRY ASKING</div>
-            <div class="suggested-questions">
-              <button class="sq-btn" type="button"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i> What is your strongest AI project?</button>
-              <button class="sq-btn" type="button"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i> How do you deploy models to production?</button>
+          <aside class="ai-left reveal-left" aria-label="Draggable project launcher">
+            <div class="ai-launcher-header">
+              <div class="ai-launcher-top">
+                <div class="approach-badge">
+                  <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>
+                  CYANX AI
+                </div>
+                <span class="ai-launcher-hint">Drag or click a project &rarr;</span>
+              </div>
+              <h2 class="approach-heading">Ask About a Project</h2>
             </div>
 
-            <div class="architecture-flow-container" tabindex="0" aria-label="System architecture diagram preview">
-              <svg viewBox="0 0 480 170" fill="none" xmlns="http://www.w3.org/2000/svg" class="architecture-flow-svg">
-                <defs>
-                  <marker id="arrowEnd" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto">
-                    <path d="M 0 1 L 5 3 L 0 5 z" fill="#64748b" />
-                  </marker>
-                  <marker id="arrowStart" viewBox="0 0 6 6" refX="1" refY="3" markerWidth="5" markerHeight="5" orient="auto">
-                    <path d="M 5 1 L 0 3 L 5 5 z" fill="#64748b" />
-                  </marker>
-                </defs>
-
-                <path d="M 99 85 L 117 85 L 117 32 L 135 32" stroke="#64748b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" marker-start="url(#arrowStart)" marker-end="url(#arrowEnd)" />
-                <path d="M 99 85 L 135 85" stroke="#64748b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" marker-start="url(#arrowStart)" marker-end="url(#arrowEnd)" />
-                <path d="M 99 85 L 117 85 L 117 138 L 135 138" stroke="#64748b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" marker-start="url(#arrowStart)" marker-end="url(#arrowEnd)" />
-                <path d="M 217 32 L 253 32" stroke="#64748b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" marker-start="url(#arrowStart)" marker-end="url(#arrowEnd)" />
-                <path d="M 217 85 L 253 85" stroke="#64748b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" marker-start="url(#arrowStart)" marker-end="url(#arrowEnd)" />
-                <path d="M 217 138 L 253 138" stroke="#64748b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" marker-start="url(#arrowStart)" marker-end="url(#arrowEnd)" />
-                <path d="M 335 32 L 353 32 L 353 85 L 371 85" stroke="#64748b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" marker-start="url(#arrowStart)" marker-end="url(#arrowEnd)" />
-                <path d="M 335 85 L 371 85" stroke="#64748b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" marker-start="url(#arrowStart)" marker-end="url(#arrowEnd)" />
-                <path d="M 335 138 L 353 138 L 353 85 L 371 85" stroke="#64748b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" marker-start="url(#arrowStart)" marker-end="url(#arrowEnd)" />
-                <path d="M 176 47 L 176 70" stroke="#64748b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" marker-start="url(#arrowStart)" marker-end="url(#arrowEnd)" />
-                <path d="M 176 100 L 176 123" stroke="#64748b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" marker-start="url(#arrowStart)" marker-end="url(#arrowEnd)" />
-                <path d="M 294 47 L 294 70" stroke="#64748b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" marker-start="url(#arrowStart)" marker-end="url(#arrowEnd)" />
-                <path d="M 294 100 L 294 123" stroke="#64748b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" marker-start="url(#arrowStart)" marker-end="url(#arrowEnd)" />
-
-                <rect x="12" y="68" width="86" height="34" rx="8" fill="#000000" />
-                <text x="55" y="89" fill="#ffffff" font-family="'Space Grotesk', sans-serif" font-size="11.5" font-weight="700" letter-spacing="0.5" text-anchor="middle">VIGNESH</text>
-
-                <rect x="136" y="18" width="80" height="28" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2" />
-                <text x="176" y="36" fill="#0f172a" font-family="'Inter', sans-serif" font-size="9" font-weight="600" text-anchor="middle">GITHUB ACTIONS</text>
-
-                <rect x="136" y="71" width="80" height="28" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2" />
-                <text x="176" y="89" fill="#0f172a" font-family="'Inter', sans-serif" font-size="11" font-weight="600" text-anchor="middle">FIREBASE</text>
-
-                <rect x="136" y="124" width="80" height="28" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2" />
-                <text x="176" y="142" fill="#0f172a" font-family="'Inter', sans-serif" font-size="11" font-weight="600" text-anchor="middle">RENDER</text>
-
-                <rect x="254" y="18" width="80" height="28" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2" />
-                <text x="294" y="36" fill="#0f172a" font-family="'Inter', sans-serif" font-size="10.5" font-weight="600" text-anchor="middle">PYTHON 3</text>
-
-                <rect x="254" y="71" width="80" height="28" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2" />
-                <text x="294" y="89" fill="#0f172a" font-family="'Inter', sans-serif" font-size="11" font-weight="600" text-anchor="middle">FAST-API</text>
-
-                <rect x="254" y="124" width="80" height="28" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2" />
-                <text x="294" y="142" fill="#0f172a" font-family="'Inter', sans-serif" font-size="9" font-weight="600" text-anchor="middle">MINILM-L6-V2</text>
-
-                <rect x="372" y="68" width="96" height="34" rx="8" fill="#000000" />
-                <text x="420" y="89" fill="#ffffff" font-family="'Space Grotesk', sans-serif" font-size="11.5" font-weight="700" letter-spacing="0.5" text-anchor="middle">CYANX AI</text>
-              </svg>
-            </div>
-          </div>
+            <div id="aiProjectLauncher" class="ai-project-grid" role="list" aria-label="Projects to ask AI about"></div>
+          </aside>
 
           <div class="ai-right reveal-right">
             <div class="chat-card">
@@ -413,42 +448,46 @@
                 </div>
               </div>
 
-              <div class="chat-window custom-scroll-container" id="scrollContainer">
-                <div class="scroll-content" id="chatScrollContent" role="log" aria-live="polite">
-                  <div class="chat-message bot">
-                    Hey there!, Ask me anything about his projects, skills, or experience.
-                  </div>
-                </div>
+              <div class="chat-thread-box" id="chatDropZone">
+                <div class="ai-drop-banner" aria-hidden="true"></div>
 
-                <div class="scrollbar-track-wrap">
-                  <button class="scroll-arrow-btn up" id="scrollUpBtn" aria-label="Scroll Up in Chat" type="button">
-                    <div class="arrow-icon-up"></div>
-                  </button>
-
-                  <div class="track-body" id="trackBody">
-                    <div class="scroll-thumb" id="scrollThumb" role="scrollbar" aria-controls="chatScrollContent">
-                      <div class="thumb-grip">
-                        <span></span>
-                        <span></span>
-                        <span></span>
-                      </div>
+                <div class="chat-window custom-scroll-container" id="scrollContainer">
+                  <div class="scroll-content" id="chatScrollContent" role="log" aria-live="polite">
+                    <div class="chat-message bot">
+                      Hey there! Drag any project tile into this chat box (or click one) to ask me about it, or type any question below.
                     </div>
                   </div>
 
-                  <button class="scroll-arrow-btn down" id="scrollDownBtn" aria-label="Scroll Down in Chat" type="button">
-                    <div class="arrow-icon-down"></div>
-                  </button>
-                </div>
-              </div>
+                  <div class="scrollbar-track-wrap">
+                    <button class="scroll-arrow-btn up" id="scrollUpBtn" aria-label="Scroll Up in Chat" type="button">
+                      <div class="arrow-icon-up"></div>
+                    </button>
 
-              <div class="chat-input-area">
-                <div class="context-chips-container" id="chatContextChips"></div>
-                <textarea placeholder="Ask about projects, skills, or collaboration..." aria-label="Query personal AI Assistant"></textarea>
-                <div class="chat-footer">
-                  <span class="chat-hint">Press <kbd>Enter</kbd> to send, <kbd>Shift</kbd> + <kbd>Enter</kbd> for a new line.</span>
-                  <button class="send-btn" type="button" aria-label="Send Message">Send <i class="fa-regular fa-paper-plane" aria-hidden="true"></i></button>
+                    <div class="track-body" id="trackBody">
+                      <div class="scroll-thumb" id="scrollThumb" role="scrollbar" aria-controls="chatScrollContent">
+                        <div class="thumb-grip">
+                          <span></span>
+                          <span></span>
+                          <span></span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <button class="scroll-arrow-btn down" id="scrollDownBtn" aria-label="Scroll Down in Chat" type="button">
+                      <div class="arrow-icon-down"></div>
+                    </button>
+                  </div>
                 </div>
-                <div id="chatError" class="chat-error-banner" role="alert">Failed to fetch API</div>
+
+                <div class="chat-input-area">
+                  <div class="context-chips-container" id="chatContextChips"></div>
+                  <textarea placeholder="Ask about projects, skills, or collaboration..." aria-label="Query personal AI Assistant"></textarea>
+                  <div class="chat-footer">
+                    <span class="chat-hint">Press <kbd>Enter</kbd> to send, <kbd>Shift</kbd> + <kbd>Enter</kbd> for a new line.</span>
+                    <button class="send-btn" type="button" aria-label="Send Message">Send <i class="fa-regular fa-paper-plane" aria-hidden="true"></i></button>
+                  </div>
+                  <div id="chatError" class="chat-error-banner" role="alert">Failed to fetch API</div>
+                </div>
               </div>
             </div>
           </div>
@@ -476,7 +515,7 @@
                 <div class="timeline-item">
                   <span class="timeline-year tabular">2024 – 2027</span>
                   <div class="timeline-body">
-                    <strong>BCA Student</strong>
+                    <strong>BCA - Bachelor of Computer Applications</strong>
                     <p>CMR University - Bengaluru</p>
                   </div>
                 </div>
@@ -486,7 +525,7 @@
             <dl class="about-details reveal-right">
               <div class="detail-row">
                 <dt>Fullname</dt>
-                <dd>Vignesh P</dd>
+                <dd>VIGNESH P</dd>
               </div>
               <div class="detail-row">
                 <dt>Location</dt>
@@ -536,8 +575,8 @@
               <textarea id="contactMessage" name="message" class="glass-input glass-textarea" rows="3" placeholder="Role, project scope, or architecture question..." required></textarea>
               <div class="form-footer-row">
                 <button type="submit" class="btn btn-primary contact-send-btn">
-                  <i class="fa-regular fa-paper-plane" aria-hidden="true"></i>
                   <span>Send Message</span>
+                  <i class="fa-regular fa-paper-plane" aria-hidden="true"></i>
                 </button>
                 <span id="contactFormStatus" class="form-status" role="status" aria-live="polite"></span>
                 <span class="form-hint">Stored via backend API</span>
@@ -569,7 +608,7 @@
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
                     <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
                   </svg>
-                  <span>+91 9380356694</span>
+                  <span>+91&emsp13;93803 56694</span>
                 </a>
 
                 <a href="https://linkedin.com/in/vigneshp05" target="_blank" rel="noopener noreferrer" class="contact-row">
@@ -590,6 +629,28 @@
                     <line x1="10" y1="14" x2="21" y2="3" />
                   </svg>
                 </a>
+
+                <a
+                  href="https://vignesh1-1.github.io/-x-Portfolio/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="view-portfolio-btn"
+                >
+                  <span class="view-portfolio-left">
+                    <img
+                      src="./logo.png"
+                      alt=""
+                      class="view-portfolio-logo"
+                      onerror="this.style.display='none';"
+                    />
+                    <span>View my Portfolio</span>
+                  </span>
+                  <svg class="contact-external-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                    <polyline points="15 3 21 3 21 9" />
+                    <line x1="10" y1="14" x2="21" y2="3" />
+                  </svg>
+                </a>
               </div>
 
               <a href="./chat.html" class="start-conversation-btn">
@@ -601,12 +662,29 @@
         </div>
 
         <div class="footer-bottom">
-          <span class="footer-meta">&copy; <span id="currentYear"></span> Vignesh</span>
+          <span class="footer-meta">&copy; <span id="currentYear"></span> VIGNESH P</span>
           <div class="footer-links">
             <a href="https://github.com/vignesh1-1" target="_blank" rel="noopener noreferrer">GitHub</a>
             <span class="sep">&middot;</span>
             <a href="#top">Top</a>
           </div>
+        </div>
+
+        <div class="footer-credit-block">
+          <p class="footer-credit-brand">VIGNESH P</p>
+          <p class="footer-credit-copy">
+            Copyright &copy;2026 <strong>CYANX</strong> | <strong>Portfolio</strong>
+          </p>
+          <p class="footer-credit-sub">
+            Designed by <strong>CYANX INTELLIGENCE</strong>, All Rights Reserved
+          </p>
+          <ul class="footer-credit-meta">
+            <li>
+              <button id="openCookiePrefsBtn" type="button" class="footer-cookie-btn">
+                Cookies preference
+              </button>
+            </li>
+          </ul>
         </div>
       </div>
     </footer>

@@ -51,8 +51,62 @@ const POPUP_HIDDEN_MS = 5000;
 const STORAGE_KEY_BOOKMARKS = "vignesh_capstone_bookmarks_v1";
 const STORAGE_KEY_COMPARE = "vignesh_capstone_compare_v1";
 const STORAGE_KEY_CHAT = "vignesh_cyanx_chat_v1";
+const STORAGE_KEY_COOKIE_CONSENT = "vignesh_cookie_consent_v1";
+
+const DEFAULT_COOKIE_CONSENT = {
+  necessary: true,
+  chatHistory: false,
+  savedProjects: false,
+  decided: false
+};
+
+function loadCookieConsent() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY_COOKIE_CONSENT);
+    if (!raw) return { ...DEFAULT_COOKIE_CONSENT };
+    const parsed = JSON.parse(raw);
+    return {
+      necessary: true,
+      chatHistory: Boolean(parsed.chatHistory),
+      savedProjects: Boolean(parsed.savedProjects),
+      decided: true
+    };
+  } catch {
+    return { ...DEFAULT_COOKIE_CONSENT };
+  }
+}
+
+let cookieConsent = loadCookieConsent();
+
+function saveCookieConsent(nextConsent) {
+  cookieConsent = {
+    necessary: true,
+    chatHistory: Boolean(nextConsent.chatHistory),
+    savedProjects: Boolean(nextConsent.savedProjects),
+    decided: true
+  };
+  try {
+    localStorage.setItem(STORAGE_KEY_COOKIE_CONSENT, JSON.stringify(cookieConsent));
+  } catch {}
+
+  if (!cookieConsent.chatHistory) {
+    try { localStorage.removeItem(STORAGE_KEY_CHAT); } catch {}
+  }
+  if (!cookieConsent.savedProjects) {
+    state.savedIds.clear();
+    state.compareIds.clear();
+    try {
+      localStorage.removeItem(STORAGE_KEY_BOOKMARKS);
+      localStorage.removeItem(STORAGE_KEY_COMPARE);
+    } catch {}
+    updateSavedCount();
+    updateCompareUI();
+    renderProjects();
+  }
+}
 
 function loadIdSet(storageKey) {
+  if (!cookieConsent.savedProjects) return new Set();
   try {
     const raw = localStorage.getItem(storageKey);
     const parsed = JSON.parse(raw || "[]");
@@ -102,6 +156,15 @@ const resultCountEl = document.getElementById("resultCount");
 const tracerCanvasEl = document.getElementById("gridTracers");
 const copyEmailBtn = document.getElementById("copyEmailBtn");
 const toastEl = document.getElementById("toast");
+
+const cookiePopupEl = document.getElementById("cookieConsentPopup");
+const cookiePopupCloseEl = document.getElementById("cookiePopupClose");
+const cookieChatHistoryToggleEl = document.getElementById("cookieChatHistoryToggle");
+const cookieSavedToggleEl = document.getElementById("cookieSavedToggle");
+const cookieAcceptNecessaryBtnEl = document.getElementById("cookieAcceptNecessaryBtn");
+const cookieSavePrefsBtnEl = document.getElementById("cookieSavePrefsBtn");
+const cookieAcceptAllBtnEl = document.getElementById("cookieAcceptAllBtn");
+const openCookiePrefsBtnEl = document.getElementById("openCookiePrefsBtn");
 
 const portfolioPopupEl = document.getElementById("portfolioPopup");
 const portfolioPopupCloseEl = document.getElementById("portfolioPopupClose");
@@ -158,6 +221,9 @@ const heroAskAiBtnEl = document.getElementById("heroAskAiBtn");
 const apiBadgeEl = document.getElementById("apiBadge");
 const faceTextEl = document.getElementById("faceText");
 const aiNotificationEl = document.getElementById("aiNotification");
+const launcherCardEl = document.querySelector(".ai-left");
+const aiProjectLauncherEl = document.getElementById("aiProjectLauncher");
+const chatDropZoneEl = document.getElementById("chatDropZone");
 const chatScrollContentEl = document.getElementById("chatScrollContent");
 const chatContextChipsEl = document.getElementById("chatContextChips");
 const chatTextareaEl = document.querySelector(".chat-input-area textarea");
@@ -177,10 +243,80 @@ let toastTimer = null;
 let popupCycleTimer = null;
 let popupHideAnimTimer = null;
 let popupDismissed = false;
+let cookieHideTimer = null;
 let notifTimer = null;
+let dropBurstTimer = null;
+let activeDraggedProject = null;
 let isThumbDragging = false;
 let dragStartY = 0;
 let dragStartScrollTop = 0;
+
+let sortCustomWrapEl = null;
+let sortCustomBtnEl = null;
+let sortCustomMenuEl = null;
+let compareFloatingBarEl = null;
+
+function syncCookieTogglesToUI() {
+  if (cookieChatHistoryToggleEl) cookieChatHistoryToggleEl.checked = cookieConsent.chatHistory;
+  if (cookieSavedToggleEl) cookieSavedToggleEl.checked = cookieConsent.savedProjects;
+}
+
+function openCookiePopup() {
+  if (!cookiePopupEl) return;
+  syncCookieTogglesToUI();
+  window.clearTimeout(cookieHideTimer);
+  cookiePopupEl.hidden = false;
+  window.requestAnimationFrame(() => cookiePopupEl.classList.add("is-open"));
+}
+
+function closeCookiePopup() {
+  if (!cookiePopupEl || cookiePopupEl.hidden) return;
+  cookiePopupEl.classList.remove("is-open");
+  window.clearTimeout(cookieHideTimer);
+  cookieHideTimer = window.setTimeout(() => {
+    cookiePopupEl.hidden = true;
+  }, 460);
+}
+
+function initCookieConsent() {
+  syncCookieTogglesToUI();
+
+  openCookiePrefsBtnEl?.addEventListener("click", openCookiePopup);
+  cookiePopupCloseEl?.addEventListener("click", closeCookiePopup);
+
+  cookiePopupEl?.querySelectorAll("[data-cookie-info]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const key = btn.getAttribute("data-cookie-info");
+      const detailEl = cookiePopupEl.querySelector(`[data-cookie-detail="${key}"]`);
+      if (detailEl) detailEl.hidden = !detailEl.hidden;
+    });
+  });
+
+  cookieAcceptNecessaryBtnEl?.addEventListener("click", () => {
+    saveCookieConsent({ chatHistory: false, savedProjects: false });
+    closeCookiePopup();
+    showToast("Necessary preferences saved");
+  });
+
+  cookieSavePrefsBtnEl?.addEventListener("click", () => {
+    saveCookieConsent({
+      chatHistory: Boolean(cookieChatHistoryToggleEl?.checked),
+      savedProjects: Boolean(cookieSavedToggleEl?.checked)
+    });
+    closeCookiePopup();
+    showToast("Cookie preferences saved");
+  });
+
+  cookieAcceptAllBtnEl?.addEventListener("click", () => {
+    saveCookieConsent({ chatHistory: true, savedProjects: true });
+    closeCookiePopup();
+    showToast("All preferences accepted");
+  });
+
+  if (!cookieConsent.decided) {
+    window.setTimeout(openCookiePopup, 650);
+  }
+}
 
 function refreshLucideIcons() {
   if (window.lucide && typeof window.lucide.createIcons === "function") {
@@ -192,12 +328,24 @@ function getProjectKey(project) {
   return String(project?.id ?? project?.title ?? "");
 }
 
+function getProjectLogoSrc(project) {
+  const raw = project?.logo ?? project?.logoUrl ?? project?.icon ?? "";
+  return String(raw || "").trim();
+}
+
+function getProjectBgSrc(project) {
+  const raw =
+    project?.image ||
+    (Array.isArray(project?.gallery) ? project.gallery[0] : "") ||
+    "";
+  return String(raw || "").trim();
+}
+
 function saveIdSet(storageKey, setObj) {
+  if (!cookieConsent.savedProjects) return;
   try {
     localStorage.setItem(storageKey, JSON.stringify([...setObj]));
-  } catch {
-    // Ignore storage quota errors
-  }
+  } catch {}
 }
 
 function updateSavedCount() {
@@ -208,9 +356,67 @@ function updateSavedCount() {
   }
 }
 
+/* [7] Center-bottom floating Compare bar */
+function ensureCompareFloatingBar() {
+  if (compareFloatingBarEl) return compareFloatingBarEl;
+  const bar = document.createElement("div");
+  bar.id = "compareFloatingBar";
+  bar.className = "compare-floating-bar";
+  bar.setAttribute("role", "region");
+  bar.setAttribute("aria-label", "Project comparison bar");
+  bar.hidden = true;
+  bar.innerHTML = `
+    <span id="compareBarStatus" class="compare-bar-status">Compare 0/2</span>
+    <button id="compareBarActionBtn" type="button" class="compare-bar-btn" disabled>Compare</button>
+    <button id="compareBarClearBtn" type="button" class="compare-bar-clear" aria-label="Clear comparison">&times;</button>
+  `;
+  document.body.appendChild(bar);
+  compareFloatingBarEl = bar;
+
+  bar.querySelector("#compareBarActionBtn")?.addEventListener("click", openCompareModal);
+  bar.querySelector("#compareBarClearBtn")?.addEventListener("click", () => {
+    state.compareIds.clear();
+    saveIdSet(STORAGE_KEY_COMPARE, state.compareIds);
+    updateCompareUI();
+    renderProjects();
+    showToast("Comparison cleared");
+  });
+
+  return bar;
+}
+
 function updateCompareUI() {
-  if (compareCountEl) compareCountEl.textContent = String(state.compareIds.size);
-  if (compareDrawerBtnEl) compareDrawerBtnEl.disabled = state.compareIds.size < 2;
+  const count = state.compareIds.size;
+  const target = count >= 3 ? 3 : 2;
+  const ready = count >= 2;
+
+  if (compareCountEl) compareCountEl.textContent = String(count);
+  if (compareDrawerBtnEl) {
+    compareDrawerBtnEl.disabled = !ready;
+    compareDrawerBtnEl.classList.toggle("is-ready", ready);
+  }
+
+  const bar = ensureCompareFloatingBar();
+  const statusEl = bar.querySelector("#compareBarStatus");
+  const actionBtn = bar.querySelector("#compareBarActionBtn");
+
+  if (count === 0) {
+    bar.classList.remove("is-visible", "is-ready");
+    window.setTimeout(() => {
+      if (state.compareIds.size === 0) bar.hidden = true;
+    }, 200);
+    return;
+  }
+
+  bar.hidden = false;
+  window.requestAnimationFrame(() => bar.classList.add("is-visible"));
+  bar.classList.toggle("is-ready", ready);
+
+  if (statusEl) statusEl.textContent = `Compare ${count}/${target}`;
+  if (actionBtn) {
+    actionBtn.disabled = !ready;
+    actionBtn.textContent = ready ? `Compare ${count}/${count}` : "Compare";
+  }
 }
 
 function toggleBookmark(project) {
@@ -219,7 +425,11 @@ function toggleBookmark(project) {
   const nowSaved = !state.savedIds.has(key);
   if (nowSaved) {
     state.savedIds.add(key);
-    showToast(`Saved ${project.title || "project"}`);
+    showToast(
+      cookieConsent.savedProjects
+        ? `Saved ${project.title || "project"}`
+        : "Saved for session (enable Cookies preference to persist)"
+    );
   } else {
     state.savedIds.delete(key);
     state.compareIds.delete(key);
@@ -249,7 +459,9 @@ function toggleCompare(project) {
     state.savedIds.add(key);
     saveIdSet(STORAGE_KEY_BOOKMARKS, state.savedIds);
     state.compareIds.add(key);
-    showToast(`Added ${project.title} to comparison`);
+    const nextCount = state.compareIds.size;
+    const target = nextCount >= 3 ? 3 : 2;
+    showToast(`Compare ${nextCount}/${target} — ${project.title}`);
   }
   saveIdSet(STORAGE_KEY_COMPARE, state.compareIds);
   updateSavedCount();
@@ -354,22 +566,41 @@ function observeReveals(root = document) {
   });
 }
 
+/* [3] Seamless Toolbox Marquee Loop (no pause/gap after last item) */
 function initToolboxScroller() {
   const scrollers = document.querySelectorAll("#toolbox .scroller, .scroller");
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   scrollers.forEach((scroller) => {
-    if (scroller.getAttribute("data-animated") === "true") return;
-    scroller.setAttribute("data-animated", "true");
     const inner = scroller.querySelector(".scroller__inner");
     if (!inner) return;
-    Array.from(inner.children).forEach((item) => {
-      const clone = item.cloneNode(true);
-      clone.setAttribute("aria-hidden", "true");
-      inner.appendChild(clone);
-    });
+
+    if (scroller.getAttribute("data-animated") !== "true") {
+      scroller.setAttribute("data-animated", "true");
+      const originals = Array.from(inner.children);
+      originals.forEach((item) => {
+        const clone = item.cloneNode(true);
+        clone.setAttribute("aria-hidden", "true");
+        clone.dataset.marqueeClone = "true";
+        inner.appendChild(clone);
+      });
+    }
+
+    const computeShift = () => {
+      const clones = Array.from(inner.querySelectorAll('[data-marquee-clone="true"]'));
+      const firstClone = clones[0];
+      if (!firstClone) return;
+      const shiftPx = firstClone.getBoundingClientRect().left - inner.getBoundingClientRect().left;
+      if (shiftPx > 0) {
+        inner.style.setProperty("--marquee-shift", `${shiftPx}px`);
+      }
+    };
+
+    computeShift();
+    window.addEventListener("resize", computeShift, { passive: true });
   });
 }
 
+/* [4] Pure black background on Neural DAG canvas */
 function initHeroDag() {
   const ffCanvas = document.getElementById("ffNetworkCanvas");
   if (!ffCanvas) return;
@@ -460,7 +691,8 @@ function initHeroDag() {
   });
 
   function animateNetwork() {
-    ffCtx.clearRect(0, 0, ffWidth, ffHeight);
+    ffCtx.fillStyle = "#000000";
+    ffCtx.fillRect(0, 0, ffWidth, ffHeight);
     edges.forEach((edge) => {
       ffCtx.beginPath();
       ffCtx.moveTo(edge.start.x, edge.start.y);
@@ -545,6 +777,86 @@ function setFilterDropdownOpen(open) {
   filterDropdownBtn.setAttribute("aria-expanded", String(open));
   filterDropdownMenu.hidden = !open;
   filterDropdownMenu.classList.toggle("is-open", open);
+}
+
+/* [5] Custom Sort Dropdown matching the website aesthetic */
+function setSortDropdownOpen(open) {
+  if (!sortCustomBtnEl || !sortCustomMenuEl) return;
+  sortCustomBtnEl.setAttribute("aria-expanded", String(open));
+  sortCustomMenuEl.hidden = !open;
+  sortCustomMenuEl.classList.toggle("is-open", open);
+}
+
+function syncSortDropdownLabel() {
+  const current = SORT_OPTIONS.find((opt) => opt.value === state.sort) || SORT_OPTIONS[0];
+  if (sortCustomBtnEl) {
+    const labelSpan = sortCustomBtnEl.querySelector(".sort-custom-label");
+    if (labelSpan) labelSpan.textContent = current.label;
+  }
+  sortCustomMenuEl?.querySelectorAll(".sort-custom-item").forEach((item) => {
+    item.classList.toggle("is-active", item.dataset.sort === state.sort);
+  });
+}
+
+function initCustomSortDropdown() {
+  if (!sortSelectEl || sortCustomWrapEl) return;
+  const wrap = document.createElement("div");
+  wrap.className = "sort-custom-dropdown";
+
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "sort-custom-btn";
+  btn.setAttribute("aria-expanded", "false");
+  btn.setAttribute("aria-haspopup", "menu");
+  btn.innerHTML = `<span class="sort-custom-label">Newest</span><span class="sort-custom-caret" aria-hidden="true">▾</span>`;
+
+  const menu = document.createElement("div");
+  menu.className = "sort-custom-menu";
+  menu.setAttribute("role", "menu");
+  menu.hidden = true;
+
+  SORT_OPTIONS.forEach((opt) => {
+    const item = document.createElement("button");
+    item.type = "button";
+    item.className = "sort-custom-item" + (opt.value === state.sort ? " is-active" : "");
+    item.dataset.sort = opt.value;
+    item.textContent = opt.label;
+    item.addEventListener("click", (e) => {
+      e.stopPropagation();
+      selectSort(opt.value);
+      setSortDropdownOpen(false);
+    });
+    menu.appendChild(item);
+  });
+
+  btn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    setMobileMenuOpen(false);
+    setFilterDropdownOpen(false);
+    setSortDropdownOpen(btn.getAttribute("aria-expanded") !== "true");
+  });
+
+  sortSelectEl.hidden = true;
+  sortSelectEl.setAttribute("aria-hidden", "true");
+  sortSelectEl.parentNode?.insertBefore(wrap, sortSelectEl.nextSibling);
+  wrap.append(btn, menu);
+
+  sortCustomWrapEl = wrap;
+  sortCustomBtnEl = btn;
+  sortCustomMenuEl = menu;
+  syncSortDropdownLabel();
+}
+
+/* [2] Contact button: "Send Message" text before icon */
+function normalizeContactButtonOrder() {
+  const btn = inlineContactFormEl?.querySelector(".contact-send-btn");
+  if (!btn) return;
+  const icon = btn.querySelector("i, svg");
+  const textSpan = btn.querySelector("span");
+  if (icon && textSpan && btn.firstElementChild !== textSpan) {
+    btn.appendChild(textSpan);
+    btn.appendChild(icon);
+  }
 }
 
 function initGridTracers() {
@@ -688,7 +1000,14 @@ const getTopTags = (limit = 8) => {
 };
 
 function selectCategory(category) { state.category = category; setFilterDropdownOpen(false); renderFilters(); renderProjectsWithTransition(); }
-function selectSort(sortValue) { state.sort = sortValue; if (sortSelectEl) sortSelectEl.value = sortValue; setFilterDropdownOpen(false); renderFilters(); renderProjectsWithTransition(); }
+function selectSort(sortValue) {
+  state.sort = sortValue;
+  if (sortSelectEl) sortSelectEl.value = sortValue;
+  syncSortDropdownLabel();
+  setFilterDropdownOpen(false);
+  renderFilters();
+  renderProjectsWithTransition();
+}
 function selectTag(tag) { state.tag = state.tag === tag ? "All" : tag; renderTagFilters(); renderProjectsWithTransition(); }
 function setTagsBarOpen(open) {
   state.tagsOpen = open;
@@ -702,6 +1021,7 @@ function resetAllFilters() {
   if (searchInputEl) searchInputEl.value = "";
   if (clearSearchBtn) clearSearchBtn.hidden = true;
   if (sortSelectEl) sortSelectEl.value = "newest";
+  syncSortDropdownLabel();
   updateSavedCount(); renderFilters(); renderTagFilters(); renderProjectsWithTransition();
 }
 
@@ -772,6 +1092,7 @@ function getFilteredProjects() {
   }));
 }
 
+/* [6] Stronger 3D hover bend on project cards */
 function attachTiltAndSheen(card) {
   let rafId = null;
   card.addEventListener("pointermove", (e) => {
@@ -781,8 +1102,8 @@ function attachTiltAndSheen(card) {
       const px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
       card.style.setProperty("--mx", `${(px * 100).toFixed(1)}%`);
       card.style.setProperty("--my", `${(py * 100).toFixed(1)}%`);
-      card.style.setProperty("--rx", `${((0.5 - py) * 7).toFixed(2)}deg`);
-      card.style.setProperty("--ry", `${((px - 0.5) * 7).toFixed(2)}deg`);
+      card.style.setProperty("--rx", `${((0.5 - py) * 18).toFixed(2)}deg`);
+      card.style.setProperty("--ry", `${((px - 0.5) * 20).toFixed(2)}deg`);
       rafId = null;
     });
   });
@@ -792,6 +1113,7 @@ function attachTiltAndSheen(card) {
 function createProjectCard(project, index) {
   const titleText = project.title || "Untitled Project";
   const key = getProjectKey(project);
+  const logoSrc = getProjectLogoSrc(project);
   const isSaved = state.savedIds.has(key), isCompared = state.compareIds.has(key);
   const card = document.createElement("article");
   card.className = `project-card ${index % 2 === 0 ? "reveal-left" : "reveal-right"}` + (state.hasRevealedCards ? " is-visible" : "");
@@ -828,8 +1150,35 @@ function createProjectCard(project, index) {
 
   const headingRow = document.createElement("div");
   headingRow.className = "card-heading-row";
-  headingRow.innerHTML = `<span class="card-logo-fallback">${titleText.charAt(0).toUpperCase()}</span><h3 class="card-title"><button type="button" class="card-title-btn">${titleText}</button></h3>`;
-  headingRow.querySelector(".card-title-btn")?.addEventListener("click", openDetails);
+
+  const fallbackEl = document.createElement("span");
+  fallbackEl.className = "card-logo-fallback";
+  fallbackEl.textContent = titleText.charAt(0).toUpperCase();
+
+  if (logoSrc) {
+    const logoImg = document.createElement("img");
+    logoImg.className = "card-logo-img";
+    logoImg.src = logoSrc;
+    logoImg.alt = `${titleText} logo`;
+    logoImg.loading = "lazy";
+    fallbackEl.style.display = "none";
+    logoImg.addEventListener("error", () => {
+      logoImg.remove();
+      fallbackEl.style.display = "inline-flex";
+    }, { once: true });
+    headingRow.appendChild(logoImg);
+  }
+  headingRow.appendChild(fallbackEl);
+
+  const titleHeading = document.createElement("h3");
+  titleHeading.className = "card-title";
+  const titleBtn = document.createElement("button");
+  titleBtn.type = "button";
+  titleBtn.className = "card-title-btn";
+  titleBtn.textContent = titleText;
+  titleBtn.addEventListener("click", openDetails);
+  titleHeading.appendChild(titleBtn);
+  headingRow.appendChild(titleHeading);
 
   const desc = document.createElement("p");
   desc.className = "card-description";
@@ -872,6 +1221,304 @@ function renderProjectsWithTransition() {
   }
 }
 
+function ensureDropBannerEl() {
+  if (!chatDropZoneEl) return null;
+  let banner = chatDropZoneEl.querySelector(".ai-drop-banner");
+  if (!banner) {
+    banner = document.createElement("div");
+    banner.className = "ai-drop-banner";
+    banner.setAttribute("aria-hidden", "true");
+    chatDropZoneEl.appendChild(banner);
+  }
+  return banner;
+}
+
+function showDropBanner(project) {
+  const banner = ensureDropBannerEl();
+  if (!banner || !project) return;
+
+  const title = project.title || "Untitled";
+  const logoSrc = getProjectLogoSrc(project);
+
+  banner.innerHTML = "";
+  const pill = document.createElement("div");
+  pill.className = "ai-drop-pill";
+
+  const fallback = document.createElement("span");
+  fallback.className = "ai-drop-pill-fallback";
+  fallback.textContent = title.charAt(0).toUpperCase();
+
+  if (logoSrc) {
+    const img = document.createElement("img");
+    img.src = logoSrc;
+    img.alt = "";
+    fallback.style.display = "none";
+    img.addEventListener("error", () => {
+      img.remove();
+      fallback.style.display = "inline-flex";
+    }, { once: true });
+    pill.appendChild(img);
+  }
+  pill.appendChild(fallback);
+
+  const nameSpan = document.createElement("span");
+  nameSpan.className = "ai-drop-pill-name";
+  nameSpan.textContent = title;
+  pill.appendChild(nameSpan);
+
+  banner.appendChild(pill);
+}
+
+function clearDropBanner() {
+  const banner = chatDropZoneEl?.querySelector(".ai-drop-banner");
+  if (banner) banner.innerHTML = "";
+}
+
+function buildChatProjectCardElement(project) {
+  const title = project?.title || "Untitled";
+  const logoSrc = getProjectLogoSrc(project);
+  const bgSrc = getProjectBgSrc(project);
+
+  const tile = document.createElement("div");
+  tile.className =
+    "ai-project-tile chat-project-card-bubble" + (bgSrc ? "" : " is-no-image");
+  tile.style.setProperty(
+    "--tile-accent",
+    hexToRgba(project?.accentColor || "#38bdf8", 0.22)
+  );
+
+  if (bgSrc) {
+    const bgImg = document.createElement("img");
+    bgImg.className = "ai-project-bg";
+    bgImg.src = bgSrc;
+    bgImg.alt = "";
+    bgImg.loading = "lazy";
+    bgImg.setAttribute("aria-hidden", "true");
+    bgImg.addEventListener(
+      "error",
+      () => {
+        bgImg.remove();
+        tile.classList.add("is-no-image");
+      },
+      { once: true }
+    );
+    tile.appendChild(bgImg);
+
+    const fade = document.createElement("div");
+    fade.className = "ai-project-fade";
+    fade.setAttribute("aria-hidden", "true");
+    tile.appendChild(fade);
+  }
+
+  const footer = document.createElement("div");
+  footer.className = "ai-project-footer";
+
+  const fallback = document.createElement("span");
+  fallback.className = "ai-project-fallback";
+  fallback.textContent = title.charAt(0).toUpperCase();
+
+  if (logoSrc) {
+    const logoImg = document.createElement("img");
+    logoImg.className = "ai-project-logo";
+    logoImg.src = logoSrc;
+    logoImg.alt = `${title} logo`;
+    logoImg.loading = "lazy";
+    fallback.style.display = "none";
+    logoImg.addEventListener(
+      "error",
+      () => {
+        logoImg.remove();
+        fallback.style.display = "inline-flex";
+      },
+      { once: true }
+    );
+    footer.appendChild(logoImg);
+  }
+  footer.appendChild(fallback);
+
+  const nameEl = document.createElement("span");
+  nameEl.className = "ai-project-name";
+  nameEl.textContent = title;
+  footer.appendChild(nameEl);
+
+  tile.appendChild(footer);
+  return tile;
+}
+
+function askCyanxAboutProject(project) {
+  const title = project?.title || "this project";
+  const prompt = `Tell me about ${title} — its problem, architecture, tech stack, and key features.`;
+  sendCyanxMessage(prompt, { projectCard: project });
+}
+
+function renderAiProjectLauncher() {
+  if (!aiProjectLauncherEl) return;
+  aiProjectLauncherEl.innerHTML = "";
+
+  if (!PROJECTS.length) {
+    aiProjectLauncherEl.innerHTML = '<p class="ai-launcher-hint">Loading projects...</p>';
+    return;
+  }
+
+  PROJECTS.forEach((project, idx) => {
+    const title = project.title || "Untitled";
+    const logoSrc = getProjectLogoSrc(project);
+    const bgSrc = getProjectBgSrc(project);
+
+    const tile = document.createElement("button");
+    tile.type = "button";
+    tile.className = "ai-project-tile" + (bgSrc ? "" : " is-no-image");
+    tile.draggable = true;
+    tile.setAttribute("role", "listitem");
+    tile.title = `Drag into chat or click to ask about ${title}`;
+    tile.style.setProperty("--tile-accent", hexToRgba(project.accentColor || "#38bdf8", 0.22));
+    tile.style.animationDelay = `${Math.min(idx * 55, 360)}ms, ${(idx % 4) * 0.45}s`;
+
+    if (bgSrc) {
+      const bgImg = document.createElement("img");
+      bgImg.className = "ai-project-bg";
+      bgImg.src = bgSrc;
+      bgImg.alt = "";
+      bgImg.loading = "lazy";
+      bgImg.setAttribute("aria-hidden", "true");
+      bgImg.addEventListener(
+        "error",
+        () => {
+          bgImg.remove();
+          tile.classList.add("is-no-image");
+        },
+        { once: true }
+      );
+      tile.appendChild(bgImg);
+
+      const fade = document.createElement("div");
+      fade.className = "ai-project-fade";
+      fade.setAttribute("aria-hidden", "true");
+      tile.appendChild(fade);
+    }
+
+    const footer = document.createElement("div");
+    footer.className = "ai-project-footer";
+
+    const fallback = document.createElement("span");
+    fallback.className = "ai-project-fallback";
+    fallback.textContent = title.charAt(0).toUpperCase();
+
+    if (logoSrc) {
+      const logoImg = document.createElement("img");
+      logoImg.className = "ai-project-logo";
+      logoImg.src = logoSrc;
+      logoImg.alt = `${title} logo`;
+      logoImg.loading = "lazy";
+      fallback.style.display = "none";
+      logoImg.addEventListener(
+        "error",
+        () => {
+          logoImg.remove();
+          fallback.style.display = "inline-flex";
+        },
+        { once: true }
+      );
+      footer.appendChild(logoImg);
+    }
+    footer.appendChild(fallback);
+
+    const nameEl = document.createElement("span");
+    nameEl.className = "ai-project-name";
+    nameEl.textContent = title;
+    footer.appendChild(nameEl);
+
+    tile.appendChild(footer);
+
+    tile.addEventListener("dragstart", (e) => {
+      activeDraggedProject = project;
+      tile.classList.add("is-dragging");
+      const key = getProjectKey(project);
+      if (e.dataTransfer) {
+        e.dataTransfer.effectAllowed = "copy";
+        e.dataTransfer.setData("text/plain", key);
+      }
+      chatDropZoneEl?.setAttribute("data-dragging-project-key", key);
+    });
+
+    tile.addEventListener("dragend", () => {
+      activeDraggedProject = null;
+      tile.classList.remove("is-dragging");
+      chatDropZoneEl?.classList.remove("is-drag-over");
+      chatDropZoneEl?.removeAttribute("data-dragging-project-key");
+      if (!chatDropZoneEl?.classList.contains("is-dropped")) {
+        clearDropBanner();
+      }
+    });
+
+    tile.addEventListener("click", () => {
+      showDropBanner(project);
+      chatDropZoneEl?.classList.add("is-dropped");
+      window.clearTimeout(dropBurstTimer);
+      dropBurstTimer = window.setTimeout(() => {
+        chatDropZoneEl?.classList.remove("is-dropped");
+        clearDropBanner();
+      }, 650);
+      askCyanxAboutProject(project);
+    });
+
+    aiProjectLauncherEl.appendChild(tile);
+  });
+}
+
+function initAiLauncherDropZone() {
+  launcherCardEl?.addEventListener("pointermove", (e) => {
+    const r = launcherCardEl.getBoundingClientRect();
+    launcherCardEl.style.setProperty("--lx", `${e.clientX - r.left}px`);
+    launcherCardEl.style.setProperty("--ly", `${e.clientY - r.top}px`);
+  });
+
+  if (!chatDropZoneEl) return;
+  ensureDropBannerEl();
+
+  chatDropZoneEl.addEventListener("dragover", (e) => {
+    e.preventDefault();
+    if (e.dataTransfer) e.dataTransfer.dropEffect = "copy";
+    const key = chatDropZoneEl.getAttribute("data-dragging-project-key") || "";
+    const proj = activeDraggedProject || PROJECTS.find((p) => getProjectKey(p) === key);
+    if (proj) showDropBanner(proj);
+    chatDropZoneEl.classList.add("is-drag-over");
+  });
+
+  chatDropZoneEl.addEventListener("dragleave", (e) => {
+    if (!chatDropZoneEl.contains(e.relatedTarget)) {
+      chatDropZoneEl.classList.remove("is-drag-over");
+      if (!chatDropZoneEl.classList.contains("is-dropped")) {
+        clearDropBanner();
+      }
+    }
+  });
+
+  chatDropZoneEl.addEventListener("drop", (e) => {
+    e.preventDefault();
+    chatDropZoneEl.classList.remove("is-drag-over");
+    const droppedKey =
+      e.dataTransfer?.getData("text/plain") ||
+      chatDropZoneEl.getAttribute("data-dragging-project-key") ||
+      "";
+    chatDropZoneEl.removeAttribute("data-dragging-project-key");
+
+    const matched = activeDraggedProject || PROJECTS.find((p) => getProjectKey(p) === droppedKey);
+    activeDraggedProject = null;
+
+    if (matched) {
+      showDropBanner(matched);
+      chatDropZoneEl.classList.add("is-dropped");
+      window.clearTimeout(dropBurstTimer);
+      dropBurstTimer = window.setTimeout(() => {
+        chatDropZoneEl.classList.remove("is-dropped");
+        clearDropBanner();
+      }, 650);
+      askCyanxAboutProject(matched);
+    }
+  });
+}
+
 function openCompareModal() {
   if (!compareModalEl || !compareTableWrapEl) return;
   const selected = PROJECTS.filter((p) => state.compareIds.has(getProjectKey(p))).slice(0, 3);
@@ -902,6 +1549,7 @@ function getCommandItems() {
     { label: "Jump to CYANX AI Assistant", hint: "AI", run: () => document.getElementById("ai-assistant")?.scrollIntoView({ behavior: "smooth" }) },
     { label: "Jump to Background", hint: "Section", run: () => document.getElementById("background")?.scrollIntoView({ behavior: "smooth" }) },
     { label: "Jump to Contact", hint: "Section", run: () => document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" }) },
+    { label: "Cookies Preference", hint: "Privacy", run: openCookiePopup },
     { label: "Start Conversation", hint: "Chat", run: () => { window.location.href = "./chat.html"; } },
     { label: "Open Admin Inbox", hint: "Admin", run: () => { window.location.href = "./admin.html"; } },
     { label: "Copy Email (vigneshblrind@gmail.com)", hint: "Clipboard", run: () => copyText("vigneshblrind@gmail.com", "Email copied") }
@@ -954,7 +1602,7 @@ async function wakeUpCyanxBackend() {
     const res = await fetch(`${baseUrl}/`, { mode: "cors" });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     apiBadgeEl.className = "api-badge success";
-    apiBadgeEl.innerHTML = '<i class="fa-solid fa-check" aria-hidden="true"></i> HOSTED LITE ACTIVE';
+    apiBadgeEl.innerHTML = '<i class="fa-solid fa-check" aria-hidden="true"></i> API ACTIVE';
     if (faceTextEl) faceTextEl.textContent = "◕⁠‿⁠◕";
   } catch {
     apiBadgeEl.className = "api-badge error";
@@ -963,17 +1611,18 @@ async function wakeUpCyanxBackend() {
   }
 }
 
-function saveChatEntry(role, text, telemetryHtml = "") {
+function saveChatEntry(role, text, telemetryHtml = "", projectCard = null) {
+  if (!cookieConsent.chatHistory) return;
   try {
     const list = JSON.parse(localStorage.getItem(STORAGE_KEY_CHAT) || "[]");
-    list.push({ role, text, telemetryHtml });
+    list.push({ role, text, telemetryHtml, projectCard });
     if (list.length > 40) list.shift();
     localStorage.setItem(STORAGE_KEY_CHAT, JSON.stringify(list));
   } catch {}
 }
 
 function loadChatHistory() {
-  if (!chatScrollContentEl) return;
+  if (!chatScrollContentEl || !cookieConsent.chatHistory) return;
   try {
     const list = JSON.parse(localStorage.getItem(STORAGE_KEY_CHAT) || "[]");
     if (!Array.isArray(list) || !list.length) return;
@@ -981,7 +1630,12 @@ function loadChatHistory() {
     list.forEach((item) => {
       const div = document.createElement("div");
       div.className = `chat-message ${item.role}`;
-      div.textContent = item.text;
+      if (item.role === "user" && item.projectCard) {
+        div.classList.add("chat-message--project-card");
+        div.appendChild(buildChatProjectCardElement(item.projectCard));
+      } else {
+        div.textContent = item.text;
+      }
       if (item.telemetryHtml) {
         div.appendChild(document.createElement("br"));
         const wrap = document.createElement("div");
@@ -1015,10 +1669,11 @@ function triggerAiNotification() {
   }, 5000);
 }
 
-async function sendCyanxMessage() {
+async function sendCyanxMessage(overrideMessage = "", options = {}) {
   if (!chatTextareaEl || !chatScrollContentEl) return;
-  const message = chatTextareaEl.value.trim();
+  const message = String(overrideMessage || chatTextareaEl.value).trim();
   if (!message) return;
+
   if (message.toLowerCase() === "/clear") {
     chatTextareaEl.value = "";
     localStorage.removeItem(STORAGE_KEY_CHAT);
@@ -1028,12 +1683,27 @@ async function sendCyanxMessage() {
   }
   if (chatErrorBannerEl) chatErrorBannerEl.style.display = "none";
 
+  const project = options.projectCard || null;
   const userDiv = document.createElement("div");
   userDiv.className = "chat-message user";
-  userDiv.textContent = message;
+
+  if (project) {
+    userDiv.classList.add("chat-message--project-card");
+    userDiv.appendChild(buildChatProjectCardElement(project));
+    saveChatEntry("user", message, "", {
+      id: project.id,
+      title: project.title,
+      logo: getProjectLogoSrc(project),
+      image: getProjectBgSrc(project),
+      accentColor: project.accentColor
+    });
+  } else {
+    userDiv.textContent = message;
+    saveChatEntry("user", message);
+  }
+
   chatScrollContentEl.appendChild(userDiv);
-  saveChatEntry("user", message);
-  chatTextareaEl.value = "";
+  if (!overrideMessage) chatTextareaEl.value = "";
   chatScrollContentEl.scrollTop = chatScrollContentEl.scrollHeight;
 
   const botDiv = document.createElement("div");
@@ -1055,8 +1725,11 @@ async function sendCyanxMessage() {
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
     const reply = data.reply || fallbackKnowledgeAnswer(message);
-    const elapsedSec = data.time_ms ? `${(data.time_ms / 1000).toFixed(2)}s` : `${((performance.now() - startMs) / 1000).toFixed(2)}s`;
-    const scoreText = data.score !== undefined && data.score !== null ? `${data.score}% Match` : "92.4% Match";
+    const elapsedSec = data.time_ms
+      ? `${(data.time_ms / 1000).toFixed(2)}s`
+      : `${((performance.now() - startMs) / 1000).toFixed(2)}s`;
+    const scoreText =
+      data.score !== undefined && data.score !== null ? `${data.score}% Match` : "92.4% Match";
 
     botDiv.textContent = reply;
     const telemetry = document.createElement("div");
@@ -1068,29 +1741,36 @@ async function sendCyanxMessage() {
 
     if (apiBadgeEl) {
       apiBadgeEl.className = "api-badge success";
-      apiBadgeEl.innerHTML = '<i class="fa-solid fa-check" aria-hidden="true"></i> HOSTED LITE ACTIVE';
+      apiBadgeEl.innerHTML = '<i class="fa-solid fa-check" aria-hidden="true"></i> API ACTIVE';
     }
     if (faceTextEl) faceTextEl.textContent = "◕⁠‿⁠◕";
     triggerAiNotification();
   } catch {
     botDiv.textContent = fallbackKnowledgeAnswer(message);
-    if (chatErrorBannerEl) { chatErrorBannerEl.style.display = "block"; chatErrorBannerEl.textContent = "Failed to fetch API"; }
-    if (apiBadgeEl) { apiBadgeEl.className = "api-badge error"; apiBadgeEl.innerHTML = '<i class="fa-solid fa-xmark" aria-hidden="true"></i> ERROR FETCHING API'; }
+    if (chatErrorBannerEl) {
+      chatErrorBannerEl.style.display = "block";
+      chatErrorBannerEl.textContent = "Failed to fetch API";
+    }
+    if (apiBadgeEl) {
+      apiBadgeEl.className = "api-badge error";
+      apiBadgeEl.innerHTML = '<i class="fa-solid fa-xmark" aria-hidden="true"></i> ERROR FETCHING API';
+    }
     if (faceTextEl) faceTextEl.textContent = "x_x";
   }
   chatScrollContentEl.scrollTop = chatScrollContentEl.scrollHeight;
   updateChatScrollbar();
 }
 
+/* [1] Chat scrollbar spacing & thumb sizing */
 function updateChatScrollbar() {
   if (!chatScrollContentEl || !trackWrapEl || !trackBodyEl || !scrollThumbEl) return;
   const maxScroll = chatScrollContentEl.scrollHeight - chatScrollContentEl.clientHeight;
   if (maxScroll <= 0) { trackWrapEl.style.display = "none"; return; }
   trackWrapEl.style.display = "flex";
   const trackH = trackBodyEl.clientHeight;
-  const thumbH = Math.max((chatScrollContentEl.clientHeight / chatScrollContentEl.scrollHeight) * trackH, 30);
+  const thumbH = Math.max(Math.min((chatScrollContentEl.clientHeight / chatScrollContentEl.scrollHeight) * trackH, trackH * 0.65), 46);
   scrollThumbEl.style.height = `${thumbH}px`;
-  scrollThumbEl.style.top = `${(chatScrollContentEl.scrollTop / maxScroll) * (trackH - thumbH)}px`;
+  scrollThumbEl.style.top = `${(chatScrollContentEl.scrollTop / maxScroll) * Math.max(0, trackH - thumbH)}px`;
 }
 
 function updateContextChips(sectionId) {
@@ -1164,6 +1844,7 @@ function populateModal(project, index) {
 function openModal(project, triggerEl, index = 0) {
   setMobileMenuOpen(false);
   setFilterDropdownOpen(false);
+  setSortDropdownOpen(false);
   hidePortfolioPopup(false);
   state.lastFocusedEl = triggerEl || document.activeElement;
   populateModal(project, index);
@@ -1211,6 +1892,7 @@ async function loadProjects() {
   renderFilters();
   renderTagFilters();
   renderProjects();
+  renderAiProjectLauncher();
   checkHashDeepLink();
 }
 
@@ -1230,17 +1912,19 @@ function bindEvents() {
   menuToggleBtn?.addEventListener("click", (e) => {
     e.stopPropagation();
     setFilterDropdownOpen(false);
+    setSortDropdownOpen(false);
     setMobileMenuOpen(menuToggleBtn.getAttribute("aria-expanded") !== "true");
   });
   mobileNavDrawer?.querySelectorAll("a").forEach((l) => l.addEventListener("click", () => setMobileMenuOpen(false)));
   filterDropdownBtn?.addEventListener("click", (e) => {
     e.stopPropagation();
     setMobileMenuOpen(false);
+    setSortDropdownOpen(false);
     setFilterDropdownOpen(filterDropdownBtn.getAttribute("aria-expanded") !== "true");
   });
   tagsToggleBtn?.addEventListener("click", () => setTagsBarOpen(!state.tagsOpen));
   savedFilterBtn?.addEventListener("click", () => { state.savedOnly = !state.savedOnly; updateSavedCount(); renderProjectsWithTransition(); });
-  sortSelectEl?.addEventListener("change", () => { state.sort = sortSelectEl.value; renderFilters(); renderProjectsWithTransition(); });
+  sortSelectEl?.addEventListener("change", () => { state.sort = sortSelectEl.value; syncSortDropdownLabel(); renderFilters(); renderProjectsWithTransition(); });
   resetFiltersBtn?.addEventListener("click", resetAllFilters);
   compareDrawerBtnEl?.addEventListener("click", openCompareModal);
   compareCloseBtnEl?.addEventListener("click", closeCompareModal);
@@ -1256,7 +1940,7 @@ function bindEvents() {
   document.querySelectorAll(".sq-btn").forEach((b) =>
     b.addEventListener("click", () => { if (chatTextareaEl) { chatTextareaEl.value = b.textContent?.trim() || ""; chatTextareaEl.focus(); } })
   );
-  chatSendBtnEl?.addEventListener("click", sendCyanxMessage);
+  chatSendBtnEl?.addEventListener("click", () => sendCyanxMessage());
   chatTextareaEl?.addEventListener("keydown", (e) => {
     if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendCyanxMessage(); }
   });
@@ -1275,7 +1959,9 @@ function bindEvents() {
     if (!isThumbDragging || !chatScrollContentEl || !trackBodyEl || !scrollThumbEl) return;
     const maxScroll = chatScrollContentEl.scrollHeight - chatScrollContentEl.clientHeight;
     const maxThumbTop = trackBodyEl.clientHeight - scrollThumbEl.clientHeight;
-    if (maxThumbTop > 0) chatScrollContentEl.scrollTop = dragStartScrollTop + ((e.clientY - dragStartY) / maxThumbTop) * maxScroll;
+    if (maxThumbTop > 0) {
+      chatScrollContentEl.scrollTop = dragStartScrollTop + ((e.clientY - dragStartY) / maxThumbTop) * maxScroll;
+    }
   });
   document.addEventListener("mouseup", () => {
     if (!isThumbDragging) return;
@@ -1343,6 +2029,7 @@ function bindEvents() {
   document.addEventListener("click", (e) => {
     if (headerEl && !headerEl.contains(e.target)) setMobileMenuOpen(false);
     if (!document.getElementById("filterDropdown")?.contains(e.target)) setFilterDropdownOpen(false);
+    if (!sortCustomWrapEl?.contains(e.target)) setSortDropdownOpen(false);
   });
   searchInputEl?.addEventListener("input", () => {
     state.search = searchInputEl.value;
@@ -1378,11 +2065,18 @@ function bindEvents() {
       return;
     }
     if (e.key === "/" && !typing && searchInputEl) { e.preventDefault(); searchInputEl.focus(); return; }
-    if (e.key === "Escape") { setMobileMenuOpen(false); setFilterDropdownOpen(false); hidePortfolioPopup(true); }
+    if (e.key === "Escape") {
+      setMobileMenuOpen(false);
+      setFilterDropdownOpen(false);
+      setSortDropdownOpen(false);
+      hidePortfolioPopup(true);
+      closeCookiePopup();
+    }
   });
   window.addEventListener("scroll", () => {
     headerEl?.classList.toggle("is-scrolled", window.scrollY > 18);
     setFilterDropdownOpen(false);
+    setSortDropdownOpen(false);
     updateScrollSpyAndProgress();
   }, { passive: true });
   window.addEventListener("resize", updateChatScrollbar, { passive: true });
@@ -1397,10 +2091,15 @@ function bindEvents() {
 document.addEventListener("DOMContentLoaded", () => {
   if (currentYearEl) currentYearEl.textContent = String(new Date().getFullYear());
   refreshLucideIcons();
+  normalizeContactButtonOrder();
+  initCustomSortDropdown();
+  ensureCompareFloatingBar();
   initGridTracers();
   initHeroDag();
   initToolboxScroller();
   bindEvents();
+  initCookieConsent();
+  initAiLauncherDropZone();
   initPortfolioPopup();
   observeReveals(document);
   updateScrollSpyAndProgress();
